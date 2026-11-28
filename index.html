@@ -126,6 +126,13 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 .pchip{display:inline-flex;align-items:center;gap:2px;background:#2a1e14;border:1px solid #3a2c1f;border-radius:20px;padding:2px 2px 2px 12px;font-family:Jost,sans-serif;font-size:14px}
 .pchip a{color:var(--gold)}
 .pchip button{width:34px;height:34px;border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;border-radius:50%}
+.sum{padding:8px 0 22px;border-bottom:1px solid #2c2016}
+.sum h2{margin:0;font-size:26px;font-weight:600}
+.sumlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 20px;margin-top:10px}
+.srow{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #221810}
+.srow .ph{width:40px;flex:none;padding:2px;border-radius:4px}.srow .ini{inset:2px;font-size:13px}
+.srow b{display:block;font-size:16px;line-height:1.25}.srow small{font-family:Jost,sans-serif;color:var(--mute);font-size:13px}
+.gold{color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#1a120b;padding:10px 16px;border-radius:10px;font-family:Jost,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:20}
 #toast.show{opacity:1}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -139,11 +146,11 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 <div id="toast" role="status"></div>
 <script>
 {
-const CATS=[['picture','Best Picture','crew',10],['director','Best Director','crew',5],['actor','Best Actor','act',5],['actress','Best Actress','act',5],['supporting-actor','Best Supporting Actor','act',5],['supporting-actress','Best Supporting Actress','act',5],['original-screenplay','Best Original Screenplay','crew',5],['adapted-screenplay','Best Adapted Screenplay','crew',5],['score','Best Original Score','crew',5],['production-design','Best Production Design','film',5],['cinematography','Best Cinematography','film',5],['vfx','Best Visual Effects','film',5],['costume','Best Costume Design','film',5],['makeup','Best Makeup & Hairstyling','film',5],['sound','Best Sound','film',5],['editing','Best Film Editing','film',5],['international','Best International Feature','crew',5],['animated','Best Animated Feature','crew',5]];
-const JOBS={picture:['Producer'],director:['Director'],'original-screenplay':['Screenplay','Writer'],'adapted-screenplay':['Screenplay','Writer'],score:['Original Music Composer','Music'],international:['Director'],animated:['Director']};
-const ROLE={picture:'producer',director:'director','original-screenplay':'writer','adapted-screenplay':'writer',score:'composer',international:'director',animated:'director'};
-const CREW_LABEL={picture:'Producers',director:'Directors','original-screenplay':'Writers','adapted-screenplay':'Writers',score:'Composers',international:'Directors',animated:'Directors'};
-const TABS=[['act','Actors','people'],['dw','Directors & Writers','people-dw'],['prod','Producers','people-prod'],['comp','Composers','people-comp']];
+const CATS=[['picture','Best Picture','crew',10],['director','Best Director','crew',5],['actor','Best Actor','act',5],['actress','Best Actress','act',5],['supporting-actor','Best Supporting Actor','act',5],['supporting-actress','Best Supporting Actress','act',5],['original-screenplay','Best Original Screenplay','crew',5],['adapted-screenplay','Best Adapted Screenplay','crew',5],['score','Best Original Score','crew',5],['production-design','Best Production Design','film',5],['cinematography','Best Cinematography','crew',5],['vfx','Best Visual Effects','film',5],['costume','Best Costume Design','film',5],['makeup','Best Makeup & Hairstyling','film',5],['sound','Best Sound','film',5],['editing','Best Film Editing','film',5],['international','Best International Feature','crew',5],['animated','Best Animated Feature','crew',5]];
+const JOBS={picture:['Producer'],director:['Director'],'original-screenplay':['Screenplay','Writer'],'adapted-screenplay':['Screenplay','Writer'],score:['Original Music Composer','Music'],cinematography:['Director of Photography','Cinematography'],international:['Director'],animated:['Director']};
+const ROLE={picture:'producer',director:'director','original-screenplay':'writer','adapted-screenplay':'writer',score:'composer',cinematography:'cinematographer',international:'director',animated:'director'};
+const CREW_LABEL={picture:'Producers',director:'Directors','original-screenplay':'Writers','adapted-screenplay':'Writers',score:'Composers',cinematography:'Cinematographers',international:'Directors',animated:'Directors'};
+const TABS=[['act','Actors','people'],['dw','Directors & Writers','people-dw'],['prod','Producers','people-prod'],['comp','Composers','people-comp'],['cine','Cinematographers','people-cine']];
 const KEY='ali-oscars-data-v1',TKEY='ali-oscars-tmdb-key';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -201,15 +208,20 @@ const ranked=(y,k)=>D.noms.filter(n=>n.year===y&&n.cat===k).sort((a,b)=>a.order-
 const rankOf=n=>ranked(n.year,n.cat).indexOf(n)+1;
 const isNom=n=>rankOf(n)<=cutOf(n.cat);
 const renumber=(y,k)=>ranked(y,k).forEach((n,i)=>n.order=i+1);
-const roleOf=n=>kind(n.cat)==='act'?'act':n.cat==='picture'?'prod':n.cat==='score'?'comp':'dw';
+const roleOf=n=>kind(n.cat)==='act'?'act':n.cat==='picture'?'prod':n.cat==='score'?'comp':n.cat==='cinematography'?'cine':'dw';
 const unmatched=()=>{const ppl=new Set(),fl=new Set();for(const n of D.noms){for(const id of n.personIds)if(!P(id).tmdb)ppl.add(id);if(n.filmId&&!F(n.filmId).tmdb)fl.add(n.filmId)}return ppl.size+fl.size};
 let year=2006,q='';
 const chips=pre=>[...D.years].sort((a,b)=>b-a).map(v=>`<button class="chip${v===year?' on':''}" data-go="${pre}${v}">${v}</button>`).join('')+(pre==='y'?`<button class="chip" data-addyear>+ Year</button>`:'');
 
 /* ---------- views ---------- */
+function summary(){const m={};
+  for(const n of D.noms){if(n.year!==year||!n.filmId||!isNom(n))continue;const f=m[n.filmId]||(m[n.filmId]={id:n.filmId,noms:0,wins:0});f.noms++;if(rankOf(n)===1)f.wins++}
+  const list=Object.values(m).sort((a,b)=>b.noms-a.noms||b.wins-a.wins||(F(a.id).title||'').localeCompare(F(b.id).title||''));
+  if(!list.length)return '';
+  return `<section class="sum"><h2>Nominations by film</h2><p class="sub">${list.length} film${list.length===1?'':'s'} nominated in ${year}</p><div class="sumlist">${list.map(f=>{const t=F(f.id).title||'';return `<div class="srow"><span class="ph">${ph(IMG(F(f.id).poster,'w92'),t)}</span><span class="st"><b>${esc(t)}</b><small>${f.noms} nomination${f.noms===1?'':'s'} · <span class="${f.wins?'gold':''}">${f.wins} win${f.wins===1?'':'s'}</span></small></span></div>`}).join('')}</div></section>`}
 function viewYear(){
   const warn=!getKey()?`<p class="note">Add your free TMDB key in <a href="#settings">Settings</a> to search actors and films.</p>`:unmatched()?`<p class="note">Some entries have no TMDB photo yet. <a href="#settings">Match them in Settings</a>.</p>`:'';
-  return warn+`<div class="chips">${chips('y')}</div>`+CATS.map(([k,t])=>{
+  return warn+`<div class="chips">${chips('y')}</div>`+summary()+CATS.map(([k,t])=>{
     const all=ranked(year,k),top=all.slice(0,cutOf(k));
     const th=top.length?`<div class="thumbs">${top.map(n=>`<span class="ph">${picOf(n)}</span>`).join('')}</div>`:`<p class="empty" style="text-align:left">Nobody ranked yet. Tap to add.</p>`;
     return `<a class="cat" href="#y${year}-${k}"><div class="hd"><h2>${esc(t.replace('Best ',''))}</h2><span class="ct">${all.length>top.length?`+${all.length-top.length} more `:''}›</span></div>${th}</a>`}).join('')}
@@ -273,7 +285,7 @@ function viewSettings(){const k=getKey(),u=unmatched();
    <input id="key" class="in" type="text" autocomplete="off" spellcheck="false" placeholder="Paste key" value="${esc(k)}" style="margin-top:12px">
    <div class="btns"><button class="btn solid" data-savekey>Save & test</button></div></div>
   <div class="set"><h3>Match to TMDB</h3><p class="hint">${u?`${u} name${u===1?'':'s'} or film${u===1?'':'s'} have no TMDB link yet. This picks the top TMDB result for each.`:'Everything is linked to TMDB.'}</p>${u?`<div class="btns"><button class="btn" data-match>Match now</button></div>`:''}</div>
-  <div class="set"><h3>Credits</h3><p class="hint">Fills in producers (Picture), directors (Director, International and Animated Feature), writers (both screenplays) and composers (Score) from TMDB.</p><div class="btns"><button class="btn" data-credits>Update from TMDB</button></div></div>
+  <div class="set"><h3>Credits</h3><p class="hint">Fills in producers (Picture), directors (Director, International and Animated Feature), writers (both screenplays), composers (Score) and cinematographers (Cinematography) from TMDB.</p><div class="btns"><button class="btn" data-credits>Update from TMDB</button></div></div>
   <div class="set"><h3>Backup</h3><p class="hint">Your Oscars live in this browser. Export a backup now and then, and import it on a new phone or browser.</p>
    <div class="btns"><button class="btn" data-export>Export backup</button><label class="btn" style="margin:0">Import backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div></div>`}
 
