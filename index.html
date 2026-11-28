@@ -139,9 +139,11 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 <div id="toast" role="status"></div>
 <script>
 {
-const CATS=[['picture','Best Picture','crew',10],['director','Best Director','crew',5],['actor','Best Actor','act',5],['actress','Best Actress','act',5],['supporting-actor','Best Supporting Actor','act',5],['supporting-actress','Best Supporting Actress','act',5],['original-screenplay','Best Original Screenplay','crew',5],['adapted-screenplay','Best Adapted Screenplay','crew',5],['score','Best Original Score','film',5],['production-design','Best Production Design','film',5],['cinematography','Best Cinematography','film',5],['vfx','Best Visual Effects','film',5],['costume','Best Costume Design','film',5],['makeup','Best Makeup & Hairstyling','film',5],['sound','Best Sound','film',5],['editing','Best Film Editing','film',5],['international','Best International Feature','film',5],['animated','Best Animated Feature','film',5]];
-const JOBS={picture:['Producer'],director:['Director'],'original-screenplay':['Screenplay','Writer'],'adapted-screenplay':['Screenplay','Writer']};
-const ROLE={picture:'producer',director:'director','original-screenplay':'writer','adapted-screenplay':'writer'};
+const CATS=[['picture','Best Picture','crew',10],['director','Best Director','crew',5],['actor','Best Actor','act',5],['actress','Best Actress','act',5],['supporting-actor','Best Supporting Actor','act',5],['supporting-actress','Best Supporting Actress','act',5],['original-screenplay','Best Original Screenplay','crew',5],['adapted-screenplay','Best Adapted Screenplay','crew',5],['score','Best Original Score','crew',5],['production-design','Best Production Design','film',5],['cinematography','Best Cinematography','film',5],['vfx','Best Visual Effects','film',5],['costume','Best Costume Design','film',5],['makeup','Best Makeup & Hairstyling','film',5],['sound','Best Sound','film',5],['editing','Best Film Editing','film',5],['international','Best International Feature','crew',5],['animated','Best Animated Feature','crew',5]];
+const JOBS={picture:['Producer'],director:['Director'],'original-screenplay':['Screenplay','Writer'],'adapted-screenplay':['Screenplay','Writer'],score:['Original Music Composer','Music'],international:['Director'],animated:['Director']};
+const ROLE={picture:'producer',director:'director','original-screenplay':'writer','adapted-screenplay':'writer',score:'composer',international:'director',animated:'director'};
+const CREW_LABEL={picture:'Producers',director:'Directors','original-screenplay':'Writers','adapted-screenplay':'Writers',score:'Composers',international:'Directors',animated:'Directors'};
+const TABS=[['act','Actors','people'],['dw','Directors & Writers','people-dw'],['prod','Producers','people-prod'],['comp','Composers','people-comp']];
 const KEY='ali-oscars-data-v1',TKEY='ali-oscars-tmdb-key';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,7 +201,7 @@ const ranked=(y,k)=>D.noms.filter(n=>n.year===y&&n.cat===k).sort((a,b)=>a.order-
 const rankOf=n=>ranked(n.year,n.cat).indexOf(n)+1;
 const isNom=n=>rankOf(n)<=cutOf(n.cat);
 const renumber=(y,k)=>ranked(y,k).forEach((n,i)=>n.order=i+1);
-const roleOf=n=>kind(n.cat)==='act'?'act':'crew';
+const roleOf=n=>kind(n.cat)==='act'?'act':n.cat==='picture'?'prod':n.cat==='score'?'comp':'dw';
 const unmatched=()=>{const ppl=new Set(),fl=new Set();for(const n of D.noms){for(const id of n.personIds)if(!P(id).tmdb)ppl.add(id);if(n.filmId&&!F(n.filmId).tmdb)fl.add(n.filmId)}return ppl.size+fl.size};
 let year=2006,q='';
 const chips=pre=>[...D.years].sort((a,b)=>b-a).map(v=>`<button class="chip${v===year?' on':''}" data-go="${pre}${v}">${v}</button>`).join('')+(pre==='y'?`<button class="chip" data-addyear>+ Year</button>`:'');
@@ -249,7 +251,7 @@ function peopleGrid(){const s=slug(q);const list=allPeople().filter(p=>p.noms.so
   return `<div class="grid5">${list.map(p=>{const nn=p.noms.filter(n=>isNom(n)&&roleOf(n)===ptab),w=nn.filter(n=>rankOf(n)===1).length;
     return `<a class="nom" href="#p-${esc(p.id)}"><span class="ph">${ph(IMG(P(p.id).profile,'w185'),p.name)}</span><span class="n">${esc(p.name)}</span><span class="f">${nn.length} nom${nn.length===1?'':'s'}${w?` · ${w} win${w===1?'':'s'}`:''}</span></a>`}).join('')}</div>`}
 function viewPeople(){const cnt=t=>allPeople().filter(p=>p.noms.some(n=>isNom(n)&&roleOf(n)===t)).length;
-  return `<h1 class="ptitle">People</h1><div class="chips" style="margin-top:10px;flex-wrap:wrap"><button class="chip${ptab==='act'?' on':''}" data-go="people">Actors · ${cnt('act')}</button><button class="chip${ptab==='crew'?' on':''}" data-go="people-crew">Directors, Writers & Producers · ${cnt('crew')}</button></div><input id="q" class="search" type="search" placeholder="Search a name" value="${esc(q)}" aria-label="Search people"><div id="plist" class="people">${peopleGrid()}</div>`}
+  return `<h1 class="ptitle">People</h1><div class="chips" style="margin-top:10px;flex-wrap:wrap">${TABS.map(([k,l,hs])=>`<button class="chip${ptab===k?' on':''}" data-go="${hs}">${l} · ${cnt(k)}</button>`).join('')}</div><input id="q" class="search" type="search" placeholder="Search a name" value="${esc(q)}" aria-label="Search people"><div id="plist" class="people">${peopleGrid()}</div>`}
 function age(b,d){if(!b)return '';const s=new Date(b),e=d?new Date(d):new Date();let a=e.getFullYear()-s.getFullYear();if(e.getMonth()<s.getMonth()||(e.getMonth()===s.getMonth()&&e.getDate()<s.getDate()))a--;return isNaN(a)?'':a}
 const fmtDate=s=>{if(!s)return '';const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
 function viewPerson(id){
@@ -271,14 +273,14 @@ function viewSettings(){const k=getKey(),u=unmatched();
    <input id="key" class="in" type="text" autocomplete="off" spellcheck="false" placeholder="Paste key" value="${esc(k)}" style="margin-top:12px">
    <div class="btns"><button class="btn solid" data-savekey>Save & test</button></div></div>
   <div class="set"><h3>Match to TMDB</h3><p class="hint">${u?`${u} name${u===1?'':'s'} or film${u===1?'':'s'} have no TMDB link yet. This picks the top TMDB result for each.`:'Everything is linked to TMDB.'}</p>${u?`<div class="btns"><button class="btn" data-match>Match now</button></div>`:''}</div>
-  <div class="set"><h3>Producers, directors & writers</h3><p class="hint">Fills in the producers for Best Picture, every director for Best Director, and the writers for both screenplay categories from TMDB.</p><div class="btns"><button class="btn" data-credits>Update from TMDB</button></div></div>
+  <div class="set"><h3>Credits</h3><p class="hint">Fills in producers (Picture), directors (Director, International and Animated Feature), writers (both screenplays) and composers (Score) from TMDB.</p><div class="btns"><button class="btn" data-credits>Update from TMDB</button></div></div>
   <div class="set"><h3>Backup</h3><p class="hint">Your Oscars live in this browser. Export a backup now and then, and import it on a new phone or browser.</p>
    <div class="btns"><button class="btn" data-export>Export backup</button><label class="btn" style="margin:0">Import backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div></div>`}
 
 function route(){
   if(drag){pending=true;return}
   const h=decodeURIComponent(location.hash.slice(1));let html,tab='cer',m;
-  if(h==='people'||h==='people-crew'){ptab=h==='people'?'act':'crew';html=viewPeople();tab='ppl'}
+  if(TABS.some(t=>t[2]===h)){ptab=TABS.find(t=>t[2]===h)[0];html=viewPeople();tab='ppl'}
   else if(h.startsWith('p-')){html=viewPerson(h.slice(2));tab='ppl'}
   else if(h==='settings'){html=viewSettings();tab='set'}
   else if(h==='cards'){html=viewLineupYears();tab='crd'}
@@ -297,7 +299,7 @@ const openDlg=()=>{if(!dlg.open)dlg.showModal()};
 function addDialog(cat){
   st={cat};const act=kind(cat)==='act';
   if(!getKey()){manualDialog(cat);return}
-  dlg.innerHTML=`<div class="caps">${year} · ${esc(catOf(cat)[1])}</div><h3>Add ${act?'a person':'a film'}</h3>${JOBS[cat]?`<p class="hint">Pick the film and its ${cat==='picture'?'producers':cat==='director'?'director(s)':'writers'} are added automatically.</p>`:''}
+  dlg.innerHTML=`<div class="caps">${year} · ${esc(catOf(cat)[1])}</div><h3>Add ${act?'a person':'a film'}</h3>${JOBS[cat]?`<p class="hint">Pick the film and its ${CREW_LABEL[cat].toLowerCase()} are added automatically.</p>`:''}
    <input id="s" class="in" type="search" placeholder="${act?'Search an actor':'Search a film'}" autocomplete="off" style="margin-top:10px"><div class="res" id="res"></div>
    <div class="btns"><button class="btn" data-manual>Type it in instead</button><span class="sp"></span><button class="btn" data-close>Close</button></div>`;
   openDlg();$('#s').focus();
@@ -327,7 +329,7 @@ function addNom(o){const list=ranked(year,st.cat);o.personIds=o.personIds||[];
 function manualDialog(cat){st={cat};const k=kind(cat);
   dlg.innerHTML=`<div class="caps">${year} · ${esc(catOf(cat)[1])}</div><h3>Add by hand</h3>${getKey()?'':'<p class="hint">Add a TMDB key in Settings to search with photos.</p>'}
    ${k==='act'?`<label for="m1">Name</label><input id="m1" class="in" type="text">`:''}<label for="m2">Film</label><input id="m2" class="in" type="text">
-   ${k==='crew'?`<label for="m1">${cat==='picture'?'Producers':cat==='director'?'Director(s)':'Writers'} (separate with commas)</label><input id="m1" class="in" type="text">`:''}
+   ${k==='crew'?`<label for="m1">${CREW_LABEL[cat]} (separate with commas)</label><input id="m1" class="in" type="text">`:''}
    <div class="btns"><button class="btn solid" data-msave>Add</button><span class="sp"></span><button class="btn" data-close>Close</button></div>`;
   openDlg()}
 function manualSave(){const k=kind(st.cat);const raw=$('#m1')?$('#m1').value:'',film=$('#m2').value.trim();
@@ -339,7 +341,7 @@ function manualSave(){const k=kind(st.cat);const raw=$('#m1')?$('#m1').value:'',
 const nominated=pid=>D.noms.some(x=>x.personIds.includes(pid)&&isNom(x));
 function editDialog(id){
   const n=D.noms.find(x=>x.id===id);if(!n)return;const k=kind(n.cat),[a,b]=lab(n),r=rankOf(n);st={cat:n.cat,editId:id};
-  const label=n.cat==='picture'?'Producers':n.cat==='director'?'Directors':'Writers';
+  const label=CREW_LABEL[n.cat]||'People';
   dlg.innerHTML=`<div class="caps">${n.year} · ${esc(catOf(n.cat)[1])} · #${r}</div><h3>${esc(a)}</h3><p class="hint">${esc(b)}</p>
    <div style="display:flex;gap:12px;margin-top:12px"><div class="ph" style="width:110px;flex:none">${picOf(n,'w342')}</div></div>
    <label for="e-rank">Rank</label><input id="e-rank" class="in" type="number" inputmode="numeric" min="1" value="${r}" style="max-width:120px">
