@@ -115,6 +115,17 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 #viewer .bar{position:fixed;left:0;right:0;display:flex;gap:8px;padding:10px 14px;align-items:center;z-index:2}
 #viewer .top{top:env(safe-area-inset-top)}#viewer .bot{bottom:env(safe-area-inset-bottom);justify-content:center}
 #viewer .cnt{font-family:Jost,sans-serif;color:var(--mute);margin-right:auto}
+.duo{position:absolute;inset:5px;display:flex;gap:2px}.duo img{flex:1;min-width:0;width:50%;height:100%;object-fit:cover}
+.thumbs .duo,.lrow .duo{inset:3px}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px}
+.grid5 .ph{padding:2px}.grid5 .ini{inset:2px;font-size:15px}
+.grid5 .n{font-size:12.5px;margin-top:6px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grid5 .f{font-size:11px!important;line-height:1.25}
+@media(min-width:760px){.grid5{grid-template-columns:repeat(8,minmax(0,1fr));gap:16px 12px}.grid5 .n{font-size:15px}}
+.people-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{display:inline-flex;align-items:center;gap:2px;background:#2a1e14;border:1px solid #3a2c1f;border-radius:20px;padding:2px 2px 2px 12px;font-family:Jost,sans-serif;font-size:14px}
+.pchip a{color:var(--gold)}
+.pchip button{width:34px;height:34px;border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;border-radius:50%}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#1a120b;padding:10px 16px;border-radius:10px;font-family:Jost,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:20}
 #toast.show{opacity:1}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -128,8 +139,9 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 <div id="toast" role="status"></div>
 <script>
 {
-const CATS=[['picture','Best Picture','film',10],['director','Best Director','person',5],['actor','Best Actor','person',5],['actress','Best Actress','person',5],['supporting-actor','Best Supporting Actor','person',5],['supporting-actress','Best Supporting Actress','person',5],['original-screenplay','Best Original Screenplay','film',5],['adapted-screenplay','Best Adapted Screenplay','film',5],['score','Best Original Score','film',5],['production-design','Best Production Design','film',5],['cinematography','Best Cinematography','film',5],['vfx','Best Visual Effects','film',5],['costume','Best Costume Design','film',5],['makeup','Best Makeup & Hairstyling','film',5],['sound','Best Sound','film',5],['editing','Best Film Editing','film',5],['international','Best International Feature','film',5],['animated','Best Animated Feature','film',5]];
-const CARD_CATS=['picture','director','actor','actress','supporting-actor','supporting-actress'];
+const CATS=[['picture','Best Picture','crew',10],['director','Best Director','crew',5],['actor','Best Actor','act',5],['actress','Best Actress','act',5],['supporting-actor','Best Supporting Actor','act',5],['supporting-actress','Best Supporting Actress','act',5],['original-screenplay','Best Original Screenplay','crew',5],['adapted-screenplay','Best Adapted Screenplay','crew',5],['score','Best Original Score','film',5],['production-design','Best Production Design','film',5],['cinematography','Best Cinematography','film',5],['vfx','Best Visual Effects','film',5],['costume','Best Costume Design','film',5],['makeup','Best Makeup & Hairstyling','film',5],['sound','Best Sound','film',5],['editing','Best Film Editing','film',5],['international','Best International Feature','film',5],['animated','Best Animated Feature','film',5]];
+const JOBS={picture:['Producer'],director:['Director'],'original-screenplay':['Screenplay','Writer'],'adapted-screenplay':['Screenplay','Writer']};
+const ROLE={picture:'producer',director:'director','original-screenplay':'writer','adapted-screenplay':'writer'};
 const KEY='ali-oscars-data-v1',TKEY='ali-oscars-tmdb-key';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,23 +149,20 @@ const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const catOf=k=>CATS.find(c=>c[0]===k);
 const cutOf=k=>(catOf(k)||[0,0,0,5])[3];
-const isPerson=k=>(catOf(k)||[])[2]==='person';
-let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)};
+const kind=k=>(catOf(k)||[])[2];
+const nameFirst=k=>kind(k)==='act'||k==='director';
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3000)};
 
 /* ---------- storage ---------- */
-const SEED={"data": {"years": [2006], "people": {"n-judi-dench": {"id": "n-judi-dench", "name": "Judi Dench"}, "n-meryl-streep": {"id": "n-meryl-streep", "name": "Meryl Streep"}, "n-kate-winslet": {"id": "n-kate-winslet", "name": "Kate Winslet"}, "n-penelope-cruz": {"id": "n-penelope-cruz", "name": "Penélope Cruz"}, "n-helen-mirren": {"id": "n-helen-mirren", "name": "Helen Mirren"}, "n-laura-dern": {"id": "n-laura-dern", "name": "Laura Dern"}, "n-kirsten-dunst": {"id": "n-kirsten-dunst", "name": "Kirsten Dunst"}}, "films": {"n-notes-on-a-scandal": {"id": "n-notes-on-a-scandal", "title": "Notes on a Scandal"}, "n-the-devil-wears-prada": {"id": "n-the-devil-wears-prada", "title": "The Devil Wears Prada"}, "n-little-children": {"id": "n-little-children", "title": "Little Children"}, "n-volver": {"id": "n-volver", "title": "Volver"}, "n-the-queen": {"id": "n-the-queen", "title": "The Queen"}, "n-inland-empire": {"id": "n-inland-empire", "title": "Inland Empire"}, "n-marie-antoinette": {"id": "n-marie-antoinette", "title": "Marie Antoinette"}, "n-little-miss-sunshine": {"id": "n-little-miss-sunshine", "title": "Little Miss Sunshine"}, "n-the-departed": {"id": "n-the-departed", "title": "The Departed"}, "n-the-prestige": {"id": "n-the-prestige", "title": "The Prestige"}, "n-children-of-men": {"id": "n-children-of-men", "title": "Children of Men"}, "n-pan-s-labyrinth": {"id": "n-pan-s-labyrinth", "title": "Pan's Labyrinth"}, "n-babel": {"id": "n-babel", "title": "Babel"}, "n-casino-royale": {"id": "n-casino-royale", "title": "Casino Royale"}}, "noms": [{"id": "a1", "year": 2006, "cat": "actress", "order": 1, "personId": "n-judi-dench", "filmId": "n-notes-on-a-scandal"}, {"id": "a2", "year": 2006, "cat": "actress", "order": 2, "personId": "n-meryl-streep", "filmId": "n-the-devil-wears-prada"}, {"id": "a3", "year": 2006, "cat": "actress", "order": 3, "personId": "n-kate-winslet", "filmId": "n-little-children"}, {"id": "a4", "year": 2006, "cat": "actress", "order": 4, "personId": "n-penelope-cruz", "filmId": "n-volver"}, {"id": "a5", "year": 2006, "cat": "actress", "order": 5, "personId": "n-helen-mirren", "filmId": "n-the-queen"}, {"id": "a6", "year": 2006, "cat": "actress", "order": 6, "personId": "n-laura-dern", "filmId": "n-inland-empire"}, {"id": "a7", "year": 2006, "cat": "actress", "order": 7, "personId": "n-kirsten-dunst", "filmId": "n-marie-antoinette"}, {"id": "p1", "year": 2006, "cat": "picture", "order": 1, "filmId": "n-little-miss-sunshine"}, {"id": "p2", "year": 2006, "cat": "picture", "order": 2, "filmId": "n-the-departed"}, {"id": "p3", "year": 2006, "cat": "picture", "order": 3, "filmId": "n-the-prestige"}, {"id": "p4", "year": 2006, "cat": "picture", "order": 4, "filmId": "n-children-of-men"}, {"id": "p5", "year": 2006, "cat": "picture", "order": 5, "filmId": "n-pan-s-labyrinth"}, {"id": "p6", "year": 2006, "cat": "picture", "order": 6, "filmId": "n-notes-on-a-scandal"}, {"id": "p7", "year": 2006, "cat": "picture", "order": 7, "filmId": "n-the-devil-wears-prada"}, {"id": "p8", "year": 2006, "cat": "picture", "order": 8, "filmId": "n-little-children"}, {"id": "p9", "year": 2006, "cat": "picture", "order": 9, "filmId": "n-babel"}, {"id": "p10", "year": 2006, "cat": "picture", "order": 10, "filmId": "n-casino-royale"}]}, "stills": {}};
+const SEED={"data": {"years": [2006], "people": {"n-judi-dench": {"id": "n-judi-dench", "name": "Judi Dench"}, "n-meryl-streep": {"id": "n-meryl-streep", "name": "Meryl Streep"}, "n-kate-winslet": {"id": "n-kate-winslet", "name": "Kate Winslet"}, "n-penelope-cruz": {"id": "n-penelope-cruz", "name": "Penélope Cruz"}, "n-helen-mirren": {"id": "n-helen-mirren", "name": "Helen Mirren"}, "n-laura-dern": {"id": "n-laura-dern", "name": "Laura Dern"}, "n-kirsten-dunst": {"id": "n-kirsten-dunst", "name": "Kirsten Dunst"}}, "films": {"n-notes-on-a-scandal": {"id": "n-notes-on-a-scandal", "title": "Notes on a Scandal"}, "n-the-devil-wears-prada": {"id": "n-the-devil-wears-prada", "title": "The Devil Wears Prada"}, "n-little-children": {"id": "n-little-children", "title": "Little Children"}, "n-volver": {"id": "n-volver", "title": "Volver"}, "n-the-queen": {"id": "n-the-queen", "title": "The Queen"}, "n-inland-empire": {"id": "n-inland-empire", "title": "Inland Empire"}, "n-marie-antoinette": {"id": "n-marie-antoinette", "title": "Marie Antoinette"}, "n-little-miss-sunshine": {"id": "n-little-miss-sunshine", "title": "Little Miss Sunshine"}, "n-the-departed": {"id": "n-the-departed", "title": "The Departed"}, "n-the-prestige": {"id": "n-the-prestige", "title": "The Prestige"}, "n-children-of-men": {"id": "n-children-of-men", "title": "Children of Men"}, "n-pan-s-labyrinth": {"id": "n-pan-s-labyrinth", "title": "Pan's Labyrinth"}, "n-babel": {"id": "n-babel", "title": "Babel"}, "n-casino-royale": {"id": "n-casino-royale", "title": "Casino Royale"}}, "noms": [{"id": "a1", "year": 2006, "cat": "actress", "order": 1, "personIds": ["n-judi-dench"], "filmId": "n-notes-on-a-scandal"}, {"id": "a2", "year": 2006, "cat": "actress", "order": 2, "personIds": ["n-meryl-streep"], "filmId": "n-the-devil-wears-prada"}, {"id": "a3", "year": 2006, "cat": "actress", "order": 3, "personIds": ["n-kate-winslet"], "filmId": "n-little-children"}, {"id": "a4", "year": 2006, "cat": "actress", "order": 4, "personIds": ["n-penelope-cruz"], "filmId": "n-volver"}, {"id": "a5", "year": 2006, "cat": "actress", "order": 5, "personIds": ["n-helen-mirren"], "filmId": "n-the-queen"}, {"id": "a6", "year": 2006, "cat": "actress", "order": 6, "personIds": ["n-laura-dern"], "filmId": "n-inland-empire"}, {"id": "a7", "year": 2006, "cat": "actress", "order": 7, "personIds": ["n-kirsten-dunst"], "filmId": "n-marie-antoinette"}, {"id": "p1", "year": 2006, "cat": "picture", "order": 1, "filmId": "n-little-miss-sunshine", "personIds": []}, {"id": "p2", "year": 2006, "cat": "picture", "order": 2, "filmId": "n-the-departed", "personIds": []}, {"id": "p3", "year": 2006, "cat": "picture", "order": 3, "filmId": "n-the-prestige", "personIds": []}, {"id": "p4", "year": 2006, "cat": "picture", "order": 4, "filmId": "n-children-of-men", "personIds": []}, {"id": "p5", "year": 2006, "cat": "picture", "order": 5, "filmId": "n-pan-s-labyrinth", "personIds": []}, {"id": "p6", "year": 2006, "cat": "picture", "order": 6, "filmId": "n-notes-on-a-scandal", "personIds": []}, {"id": "p7", "year": 2006, "cat": "picture", "order": 7, "filmId": "n-the-devil-wears-prada", "personIds": []}, {"id": "p8", "year": 2006, "cat": "picture", "order": 8, "filmId": "n-little-children", "personIds": []}, {"id": "p9", "year": 2006, "cat": "picture", "order": 9, "filmId": "n-babel", "personIds": []}, {"id": "p10", "year": 2006, "cat": "picture", "order": 10, "filmId": "n-casino-royale", "personIds": []}]}};
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!D||!Array.isArray(D.noms)){D=SEED.data}
-D.years=D.years||[2006];D.people=D.people||{};D.films=D.films||{};
+function normalize(){D.years=D.years||[2006];D.people=D.people||{};D.films=D.films||{};
+  for(const n of D.noms){if(n.personId){n.personIds=n.personIds&&n.personIds.length?n.personIds:[n.personId];delete n.personId}if(!Array.isArray(n.personIds))n.personIds=[]}}
+normalize();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Phone storage is full. Export a backup in Settings.')}};
-const STILLS={};
 const idb=new Promise((res,rej)=>{try{const r=indexedDB.open('ali-oscars',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('stills'))d.createObjectStore('stills');if(!d.objectStoreNames.contains('lineups'))d.createObjectStore('lineups')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
-const tx=(mode,fn,store='stills')=>idb.then(db=>new Promise((res,rej)=>{const t=db.transaction(store,mode);const out=fn(t.objectStore(store));t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)}));
-const putStill=(k,v)=>{STILLS[k]=v;return tx('readwrite',s=>s.put(v,k)).catch(()=>toast('Couldn’t store that photo.'))};
-const delStill=k=>{delete STILLS[k];return tx('readwrite',s=>s.delete(k)).catch(()=>{})};
-async function loadStills(){try{const db=await idb;await new Promise(res=>{const c=db.transaction('stills').objectStore('stills').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){STILLS[cur.key]=cur.value;cur.continue()}else res()};c.onerror=res})}catch(e){}
-}
-function shrink(file,max=720){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.85))};img.onerror=()=>rej(new Error('img'));img.src=URL.createObjectURL(file)})}
+const tx=(mode,fn,store='lineups')=>idb.then(db=>new Promise((res,rej)=>{const t=db.transaction(store,mode);const out=fn(t.objectStore(store));t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)}));
 
 /* ---------- TMDB ---------- */
 const getKey=()=>{try{return (localStorage.getItem(TKEY)||'').trim()}catch(e){return ''}};
@@ -168,20 +177,30 @@ async function getPerson(tid){const p=await tmdb('/person/'+tid);const id='t'+p.
   D.people[id]={id,tmdb:p.id,name:p.name,profile:p.profile_path||'',birthday:p.birthday||'',deathday:p.deathday||'',place:p.place_of_birth||'',bio:p.biography||'',dept:p.known_for_department||'',notes:old.notes||''};return id}
 async function getFilm(tid){const m=await tmdb('/movie/'+tid);const id='t'+m.id,old=D.films[id]||{};
   D.films[id]={id,tmdb:m.id,title:m.title,year:(m.release_date||'').slice(0,4),poster:m.poster_path||'',overview:m.overview||'',notes:old.notes||''};return id}
+/* people credited on a film for a category: producers, directors or writers */
+async function crewFor(cat,filmTmdb){const cr=await tmdb('/movie/'+filmTmdb+'/credits');const jobs=JOBS[cat]||[];const seen=new Set(),ids=[];
+  for(const j of jobs)for(const c of (cr.crew||[]))if(c.job===j&&!seen.has(c.id)){seen.add(c.id);ids.push(c.id)}
+  const out=[];for(const t of ids.slice(0,8)){const ex=D.people['t'+t];out.push(ex&&ex.tmdb?ex.id:await getPerson(t))}return out}
 
 /* ---------- helpers ---------- */
 const P=id=>D.people[id]||{},F=id=>D.films[id]||{};
-const pName=n=>P(n.personId).name||n.personName||'',fTitle=n=>F(n.filmId).title||n.filmTitle||'';
-const lab=n=>isPerson(n.cat)?[pName(n),fTitle(n)]:[fTitle(n),n.credit||''];
-const listPic=n=>isPerson(n.cat)?IMG(P(n.personId).profile,'w185'):IMG(F(n.filmId).poster,'w185');
-const cardPic=n=>STILLS[n.id]||(isPerson(n.cat)?IMG(P(n.personId).profile,'h632'):IMG(F(n.filmId).poster,'w500'));
+const names=n=>n.personIds.map(id=>P(id).name).filter(Boolean);
+const joinNames=a=>a.length<2?(a[0]||''):a.length===2?a.join(' & '):a.slice(0,-1).join(', ')+' & '+a[a.length-1];
+const fTitle=n=>F(n.filmId).title||n.filmTitle||'';
+const lab=n=>{const k=kind(n.cat);if(k==='act')return[names(n)[0]||'',fTitle(n)];if(n.cat==='director')return[joinNames(names(n)),fTitle(n)];if(k==='crew')return[fTitle(n),joinNames(names(n))];return[fTitle(n),n.credit||'']};
 const ini=n=>esc(String(n||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase());
 const ph=(url,label)=>url?`<img src="${esc(url)}" alt="${esc(label)}" loading="lazy">`:`<span class="ini">${ini(label)}</span>`;
+function picOf(n,size='w185'){const label=lab(n)[0];
+  if(nameFirst(n.cat)){const pics=n.personIds.map(id=>IMG(P(id).profile,size)).filter(Boolean);
+    if(pics.length>1)return `<span class="duo">${pics.slice(0,2).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</span>`;
+    return ph(pics[0],label)}
+  return ph(IMG(F(n.filmId).poster,size),label)}
 const ranked=(y,k)=>D.noms.filter(n=>n.year===y&&n.cat===k).sort((a,b)=>a.order-b.order);
 const rankOf=n=>ranked(n.year,n.cat).indexOf(n)+1;
 const isNom=n=>rankOf(n)<=cutOf(n.cat);
 const renumber=(y,k)=>ranked(y,k).forEach((n,i)=>n.order=i+1);
-const unmatched=()=>D.noms.filter(n=>isPerson(n.cat)?!D.people[n.personId]||!P(n.personId).tmdb:false).length+D.noms.filter(n=>n.filmId&&!F(n.filmId).tmdb||(!n.filmId&&n.filmTitle)).length;
+const roleOf=n=>kind(n.cat)==='act'?'act':'crew';
+const unmatched=()=>{const ppl=new Set(),fl=new Set();for(const n of D.noms){for(const id of n.personIds)if(!P(id).tmdb)ppl.add(id);if(n.filmId&&!F(n.filmId).tmdb)fl.add(n.filmId)}return ppl.size+fl.size};
 let year=2006,q='';
 const chips=pre=>[...D.years].sort((a,b)=>b-a).map(v=>`<button class="chip${v===year?' on':''}" data-go="${pre}${v}">${v}</button>`).join('')+(pre==='y'?`<button class="chip" data-addyear>+ Year</button>`:'');
 
@@ -190,23 +209,23 @@ function viewYear(){
   const warn=!getKey()?`<p class="note">Add your free TMDB key in <a href="#settings">Settings</a> to search actors and films.</p>`:unmatched()?`<p class="note">Some entries have no TMDB photo yet. <a href="#settings">Match them in Settings</a>.</p>`:'';
   return warn+`<div class="chips">${chips('y')}</div>`+CATS.map(([k,t])=>{
     const all=ranked(year,k),top=all.slice(0,cutOf(k));
-    const th=top.length?`<div class="thumbs">${top.map(n=>`<span class="ph">${ph(listPic(n),lab(n)[0])}</span>`).join('')}</div>`:`<p class="empty" style="text-align:left">Nobody ranked yet. Tap to add.</p>`;
+    const th=top.length?`<div class="thumbs">${top.map(n=>`<span class="ph">${picOf(n)}</span>`).join('')}</div>`:`<p class="empty" style="text-align:left">Nobody ranked yet. Tap to add.</p>`;
     return `<a class="cat" href="#y${year}-${k}"><div class="hd"><h2>${esc(t.replace('Best ',''))}</h2><span class="ct">${all.length>top.length?`+${all.length-top.length} more `:''}›</span></div>${th}</a>`}).join('')}
 
 function viewCat(k){
   const c=catOf(k);if(!c)return '<p class="empty">Unknown category.</p>';
   const all=ranked(year,k),cut=c[3];
-  const rows=all.map((n,i)=>{const[a,b]=lab(n);return `<div class="lrow${i===cut-1?' cutline':''}" data-id="${esc(n.id)}"><button class="pic" data-nom="${esc(n.id)}"><span class="ph">${ph(listPic(n),a)}</span><span class="badge">${i+1}</span></button><button class="tx" data-nom="${esc(n.id)}"><b>${esc(a)}</b><i>${esc(b)}</i></button><button class="handle" aria-label="Drag to reorder">≡</button></div>`}).join('');
+  const rows=all.map((n,i)=>{const[a,b]=lab(n);return `<div class="lrow${i===cut-1?' cutline':''}" data-id="${esc(n.id)}"><button class="pic" data-nom="${esc(n.id)}"><span class="ph">${picOf(n)}</span><span class="badge">${i+1}</span></button><button class="tx" data-nom="${esc(n.id)}"><b>${esc(a)}</b><i>${esc(b)}</i></button><button class="handle" aria-label="Drag to reorder">≡</button></div>`}).join('');
   return `<a class="back" href="#y${year}">‹ ${year} Oscars</a><h1 class="ptitle">${esc(c[1].replace('Best ',''))}</h1>
    <p class="hint">Top ${cut} above the gold line are your nominees; #1 is your winner. Drag ≡ to rearrange.</p>
    ${all.length?`<div class="list" id="list" data-k="${k}" data-cut="${cut}">${rows}</div>`:'<p class="empty">No one ranked yet.</p>'}
-   <div class="ctr"><button class="add" data-add="${k}">+ Add ${isPerson(k)?'person':'film'}</button></div>`}
+   <div class="ctr"><button class="add" data-add="${k}">+ Add ${kind(k)==='act'?'person':'film'}</button></div>`}
 
 const LU={};
 async function loadLineups(){try{const db=await idb;await new Promise(res=>{const c=db.transaction('lineups').objectStore('lineups').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){const v=cur.value;if(v&&v.blob)LU[cur.key]={year:v.year,order:v.order,blob:v.blob,url:URL.createObjectURL(v.blob)};cur.continue()}else res()};c.onerror=res})}catch(e){}}
 const luOf=y=>Object.entries(LU).filter(([,v])=>v.year===y).sort((a,b)=>a[1].order-b[1].order).map(([id,v])=>({id,...v}));
 function toBlob(file,max=2200){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.9)};img.onerror=()=>rej(new Error('img'));img.src=URL.createObjectURL(file)})}
-async function storeLineup(id,v){await tx('readwrite',s=>s.put(v,id),'lineups');LU[id]={...v,url:URL.createObjectURL(v.blob)}}
+async function storeLineup(id,v){await tx('readwrite',s=>s.put(v,id));LU[id]={...v,url:URL.createObjectURL(v.blob)}}
 async function addLineups(files){const y=year;let i=0,bad=0;toast('Adding…');
   for(const f of files){try{await storeLineup(uid(),{year:y,order:Date.now()+i++,blob:await toBlob(f)})}catch(e){bad++}}
   route();toast(bad?`Added ${files.length-bad}. ${bad} couldn’t be read.`:`Added ${files.length} graphic${files.length===1?'':'s'}`)}
@@ -222,18 +241,21 @@ function openViewer(i){const l=luOf(year);if(!l.length)return;
   s.addEventListener('scroll',()=>{$('#vc').textContent=`${Math.round(s.scrollLeft/s.clientWidth)+1} / ${l.length}`;const b=viewer.querySelector('[data-vdel]');if(b.dataset.sure){delete b.dataset.sure;b.textContent='Delete'}},{passive:true})}
 const vIdx=()=>{const s=$('#strip');return Math.round(s.scrollLeft/s.clientWidth)};
 
-function allPeople(){const m={};for(const n of D.noms){if(!isPerson(n.cat)&&!n.personId)continue;const id=n.personId;if(!id)continue;(m[id]||(m[id]={id,name:pName(n),noms:[]})).noms.push(n)}return Object.values(m).sort((a,b)=>a.name.localeCompare(b.name))}
-function peopleGrid(){const s=slug(q);const list=allPeople().filter(p=>p.noms.some(isNom)&&(!s||slug(p.name).includes(s)));
-  if(!list.length)return `<p class="empty">${q?'No one matches that name.':'People appear here once you rank them.'}</p>`;
-  return `<div class="grid">${list.map(p=>{const nn=p.noms.filter(isNom),w=nn.filter(n=>rankOf(n)===1).length;
-    return `<a class="nom" href="#p-${esc(p.id)}"><span class="ph">${ph(IMG(P(p.id).profile,'w185'),p.name)}</span><span class="n">${esc(p.name)}</span><span class="f">${nn.length} nomination${nn.length===1?'':'s'}${w?` · ${w} win${w===1?'':'s'}`:''}</span></a>`}).join('')}</div>`}
-const viewPeople=()=>`<h1 class="ptitle">People</h1><p class="sub">${allPeople().filter(p=>p.noms.some(isNom)).length} nominated people across your ceremonies</p><input id="q" class="search" type="search" placeholder="Search a name" value="${esc(q)}" aria-label="Search people"><div id="plist" class="people">${peopleGrid()}</div>`;
+/* ---------- people ---------- */
+function allPeople(){const m={};for(const n of D.noms)for(const id of n.personIds){(m[id]||(m[id]={id,name:P(id).name||'',noms:[]})).noms.push(n)}return Object.values(m).sort((a,b)=>a.name.localeCompare(b.name))}
+let ptab='act';
+function peopleGrid(){const s=slug(q);const list=allPeople().filter(p=>p.noms.some(n=>isNom(n)&&roleOf(n)===ptab)&&(!s||slug(p.name).includes(s)));
+  if(!list.length)return `<p class="empty">${q?'No one matches that name.':'Nobody here yet.'}</p>`;
+  return `<div class="grid5">${list.map(p=>{const nn=p.noms.filter(n=>isNom(n)&&roleOf(n)===ptab),w=nn.filter(n=>rankOf(n)===1).length;
+    return `<a class="nom" href="#p-${esc(p.id)}"><span class="ph">${ph(IMG(P(p.id).profile,'w185'),p.name)}</span><span class="n">${esc(p.name)}</span><span class="f">${nn.length} nom${nn.length===1?'':'s'}${w?` · ${w} win${w===1?'':'s'}`:''}</span></a>`}).join('')}</div>`}
+function viewPeople(){const cnt=t=>allPeople().filter(p=>p.noms.some(n=>isNom(n)&&roleOf(n)===t)).length;
+  return `<h1 class="ptitle">People</h1><div class="chips" style="margin-top:10px;flex-wrap:wrap"><button class="chip${ptab==='act'?' on':''}" data-go="people">Actors · ${cnt('act')}</button><button class="chip${ptab==='crew'?' on':''}" data-go="people-crew">Directors, Writers & Producers · ${cnt('crew')}</button></div><input id="q" class="search" type="search" placeholder="Search a name" value="${esc(q)}" aria-label="Search people"><div id="plist" class="people">${peopleGrid()}</div>`}
 function age(b,d){if(!b)return '';const s=new Date(b),e=d?new Date(d):new Date();let a=e.getFullYear()-s.getFullYear();if(e.getMonth()<s.getMonth()||(e.getMonth()===s.getMonth()&&e.getDate()<s.getDate()))a--;return isNaN(a)?'':a}
 const fmtDate=s=>{if(!s)return '';const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
 function viewPerson(id){
   const p=allPeople().find(x=>x.id===id),d=P(id);if(!p&&!d.name)return '<p class="empty">No one by that name yet.</p>';
   const noms=(p?p.noms:[]).slice().sort((a,b)=>a.year-b.year||rankOf(a)-rankOf(b)),nn=noms.filter(isNom),w=nn.filter(n=>rankOf(n)===1).length;
-  const rows=noms.map(n=>{const r=rankOf(n);return `<div class="row"><b>${esc(n.year)}</b><span><a href="#y${esc(n.year)}-${esc(n.cat)}">${esc(catOf(n.cat)[1])}</a>${fTitle(n)?` · <i>${esc(fTitle(n))}</i>`:''} ${r===1?'<span class="star">★ Winner</span>':r<=cutOf(n.cat)?'':`<span class="star muted">#${r}, not nominated</span>`}</span></div>`}).join('')||'<p class="empty">Not ranked anywhere yet.</p>';
+  const rows=noms.map(n=>{const r=rankOf(n);return `<div class="row"><b>${esc(n.year)}</b><span><a href="#y${esc(n.year)}-${esc(n.cat)}">${esc(catOf(n.cat)[1])}</a>${fTitle(n)?` · <i>${esc(fTitle(n))}</i>`:''}${ROLE[n.cat]&&n.cat!=='director'?` <span class="muted">(${ROLE[n.cat]})</span>`:''} ${r===1?'<span class="star">★ Winner</span>':r<=cutOf(n.cat)?'':`<span class="star muted">#${r}, not nominated</span>`}</span></div>`}).join('')||'<p class="empty">Not ranked anywhere yet.</p>';
   const a=age(d.birthday,d.deathday);
   return `<div class="prof"><div><div class="ph">${ph(IMG(d.profile,'h632'),d.name)}</div></div><div>
    <div class="caps">${w?`${w}× winner`:nn.length?'Nominee':'Contender'}</div><h1 class="ptitle">${esc(d.name||p.name)}</h1>
@@ -248,14 +270,15 @@ function viewSettings(){const k=getKey(),u=unmatched();
   <div class="set"><h3>TMDB key</h3><p class="hint">Paste your API key or Read Access Token from themoviedb.org → Settings → API. It stays on this phone.</p>
    <input id="key" class="in" type="text" autocomplete="off" spellcheck="false" placeholder="Paste key" value="${esc(k)}" style="margin-top:12px">
    <div class="btns"><button class="btn solid" data-savekey>Save & test</button></div></div>
-  <div class="set"><h3>Match to TMDB</h3><p class="hint">${u?`${u} entr${u===1?'y has':'ies have'} no TMDB link yet. This picks the top TMDB result for each name.`:'Everything is linked to TMDB.'}</p>${u?`<div class="btns"><button class="btn" data-match>Match now</button></div>`:''}</div>
+  <div class="set"><h3>Match to TMDB</h3><p class="hint">${u?`${u} name${u===1?'':'s'} or film${u===1?'':'s'} have no TMDB link yet. This picks the top TMDB result for each.`:'Everything is linked to TMDB.'}</p>${u?`<div class="btns"><button class="btn" data-match>Match now</button></div>`:''}</div>
+  <div class="set"><h3>Producers, directors & writers</h3><p class="hint">Fills in the producers for Best Picture, every director for Best Director, and the writers for both screenplay categories from TMDB.</p><div class="btns"><button class="btn" data-credits>Update from TMDB</button></div></div>
   <div class="set"><h3>Backup</h3><p class="hint">Your Oscars live in this browser. Export a backup now and then, and import it on a new phone or browser.</p>
    <div class="btns"><button class="btn" data-export>Export backup</button><label class="btn" style="margin:0">Import backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div></div>`}
 
 function route(){
   if(drag){pending=true;return}
   const h=decodeURIComponent(location.hash.slice(1));let html,tab='cer',m;
-  if(h==='people'){html=viewPeople();tab='ppl'}
+  if(h==='people'||h==='people-crew'){ptab=h==='people'?'act':'crew';html=viewPeople();tab='ppl'}
   else if(h.startsWith('p-')){html=viewPerson(h.slice(2));tab='ppl'}
   else if(h==='settings'){html=viewSettings();tab='set'}
   else if(h==='cards'){html=viewLineupYears();tab='crd'}
@@ -270,79 +293,88 @@ function route(){
 
 /* ---------- add from TMDB ---------- */
 const dlg=$('#dlg');let st={};
+const openDlg=()=>{if(!dlg.open)dlg.showModal()};
 function addDialog(cat){
-  st={cat,step:'search'};const per=isPerson(cat);
+  st={cat};const act=kind(cat)==='act';
   if(!getKey()){manualDialog(cat);return}
-  dlg.innerHTML=`<div class="caps">${year} · ${esc(catOf(cat)[1])}</div><h3>Add ${per?'a person':'a film'}</h3>
-   <input id="s" class="in" type="search" placeholder="${per?'Search an actor or director':'Search a film'}" autocomplete="off" style="margin-top:10px"><div class="res" id="res"></div>
+  dlg.innerHTML=`<div class="caps">${year} · ${esc(catOf(cat)[1])}</div><h3>Add ${act?'a person':'a film'}</h3>${JOBS[cat]?`<p class="hint">Pick the film and its ${cat==='picture'?'producers':cat==='director'?'director(s)':'writers'} are added automatically.</p>`:''}
+   <input id="s" class="in" type="search" placeholder="${act?'Search an actor':'Search a film'}" autocomplete="off" style="margin-top:10px"><div class="res" id="res"></div>
    <div class="btns"><button class="btn" data-manual>Type it in instead</button><span class="sp"></span><button class="btn" data-close>Close</button></div>`;
-  dlg.showModal();$('#s').focus();
+  openDlg();$('#s').focus();
 }
 let sT;
-async function runSearch(v){const out=$('#res');if(!out)return;if(v.trim().length<2){out.innerHTML='';return}
-  const per=isPerson(st.cat);
-  try{const r=await tmdb(per?'/search/person':'/search/movie',{query:v.trim(),include_adult:'false'});if($('#s').value!==v)return;
-    const items=(r.results||[]).slice(0,12);
-    out.innerHTML=items.length?items.map(x=>per?`<button class="ri" data-pick="${x.id}"><span class="ph">${ph(IMG(x.profile_path,'w92'),x.name)}</span><span><b>${esc(x.name)}</b><small>${esc(x.known_for_department||'')}${(x.known_for||[]).length?' · '+esc(x.known_for.map(f=>f.title||f.name).filter(Boolean).slice(0,3).join(', ')):''}</small></span></button>`
-      :`<button class="ri" data-pick="${x.id}"><span class="ph">${ph(IMG(x.poster_path,'w92'),x.title)}</span><span><b>${esc(x.title)}</b><small>${esc((x.release_date||'').slice(0,4)||'Year unknown')}</small></span></button>`).join(''):'<p class="empty">No matches.</p>'}
-  catch(e){tmdbErr(e)}}
-async function pick(tid){
-  const per=isPerson(st.cat);
+const personRow=(x,attr)=>`<button class="ri" ${attr}="${x.id}"><span class="ph">${ph(IMG(x.profile_path,'w92'),x.name)}</span><span><b>${esc(x.name)}</b><small>${esc(x.known_for_department||'')}${(x.known_for||[]).length?' · '+esc(x.known_for.map(f=>f.title||f.name).filter(Boolean).slice(0,3).join(', ')):''}</small></span></button>`;
+const filmRow=(x,attr)=>`<button class="ri" ${attr}="${x.id}"><span class="ph">${ph(IMG(x.poster_path,'w92'),x.title)}</span><span><b>${esc(x.title)}</b><small>${esc((x.release_date||'').slice(0,4)||'Year unknown')}</small></span></button>`;
+async function runSearch(v,box,input,people,attr){const out=$(box);if(!out)return;if(v.trim().length<2){out.innerHTML='';return}
+  try{const r=await tmdb(people?'/search/person':'/search/movie',{query:v.trim(),include_adult:'false'});if(!$(input)||$(input).value!==v)return;
+    const items=(r.results||[]).slice(0,12);out.innerHTML=items.length?items.map(x=>people?personRow(x,attr):filmRow(x,attr)).join(''):'<p class="empty">No matches.</p>'}catch(e){tmdbErr(e)}}
+const busy=msg=>{dlg.innerHTML=`<p class="empty" style="padding:30px 0">${esc(msg)}</p>`};
+async function pick(tid){const k=kind(st.cat);
   try{
-    if(!per){const fid=await getFilm(tid);addNom({filmId:fid});return}
+    if(k!=='act'){busy(k==='crew'?'Adding the film and its credits…':'Adding…');const fid=await getFilm(tid);const pids=k==='crew'?await crewFor(st.cat,tid):[];addNom({filmId:fid,personIds:pids,creditsDone:k==='crew'});return}
     const pid=await getPerson(tid);st.personId=pid;
     const cr=await tmdb('/person/'+tid+'/movie_credits');
-    const pool=st.cat==='director'?(cr.crew||[]).filter(c=>c.job==='Director'):(cr.cast||[]);
-    const seen=new Set();const films=pool.filter(f=>{const y=+(f.release_date||'').slice(0,4);if(!y||Math.abs(y-year)>1||seen.has(f.id))return false;seen.add(f.id);return true}).sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+    const seen=new Set();const films=(cr.cast||[]).filter(f=>{const y=+(f.release_date||'').slice(0,4);if(!y||Math.abs(y-year)>1||seen.has(f.id))return false;seen.add(f.id);return true}).sort((a,b)=>(b.popularity||0)-(a.popularity||0));
     dlg.innerHTML=`<div class="caps">${year} · ${esc(catOf(st.cat)[1])}</div><h3>${esc(P(pid).name)}</h3><p class="hint">Which film?</p>
      <div class="res">${films.map(f=>`<button class="ri" data-film="${f.id}"><span class="ph">${ph(IMG(f.poster_path,'w92'),f.title)}</span><span><b>${esc(f.title)}</b><small>${esc((f.release_date||'').slice(0,4))}${f.character?' · as '+esc(f.character):''}</small></span></button>`).join('')||'<p class="empty">No films found around '+year+'.</p>'}</div>
      <label for="s2">Or search another film</label><input id="s2" class="in" type="search" autocomplete="off"><div class="res" id="res2"></div>
      <div class="btns"><span class="sp"></span><button class="btn" data-close>Close</button></div>`;
-  }catch(e){tmdbErr(e)}}
-async function runFilmSearch(v){const out=$('#res2');if(!out)return;if(v.trim().length<2){out.innerHTML='';return}
-  try{const r=await tmdb('/search/movie',{query:v.trim()});out.innerHTML=(r.results||[]).slice(0,8).map(x=>`<button class="ri" data-film="${x.id}"><span class="ph">${ph(IMG(x.poster_path,'w92'),x.title)}</span><span><b>${esc(x.title)}</b><small>${esc((x.release_date||'').slice(0,4))}</small></span></button>`).join('')}catch(e){tmdbErr(e)}}
-function addNom(o){const list=ranked(year,st.cat);
-  if(list.some(n=>(o.personId?n.personId===o.personId:true)&&n.filmId===o.filmId&&(o.personId||!isPerson(st.cat)))){toast('Already in this list.');dlg.close();return}
+  }catch(e){tmdbErr(e);if(dlg.open&&!dlg.querySelector('button'))dlg.close()}}
+function addNom(o){const list=ranked(year,st.cat);o.personIds=o.personIds||[];
+  const dup=kind(st.cat)==='act'?list.some(n=>n.personIds[0]===o.personIds[0]&&n.filmId===o.filmId):list.some(n=>n.filmId===o.filmId);
+  if(dup){toast('Already in this list.');dlg.close();return}
   D.noms.push({id:uid(),year,cat:st.cat,order:list.length+1,...o});save();dlg.close();route();toast('Added');}
-function manualDialog(cat){st={cat};const per=isPerson(cat);
+function manualDialog(cat){st={cat};const k=kind(cat);
   dlg.innerHTML=`<div class="caps">${year} · ${esc(catOf(cat)[1])}</div><h3>Add by hand</h3>${getKey()?'':'<p class="hint">Add a TMDB key in Settings to search with photos.</p>'}
-   ${per?`<label for="m1">Name</label><input id="m1" class="in" type="text">`:''}<label for="m2">Film</label><input id="m2" class="in" type="text">
+   ${k==='act'?`<label for="m1">Name</label><input id="m1" class="in" type="text">`:''}<label for="m2">Film</label><input id="m2" class="in" type="text">
+   ${k==='crew'?`<label for="m1">${cat==='picture'?'Producers':cat==='director'?'Director(s)':'Writers'} (separate with commas)</label><input id="m1" class="in" type="text">`:''}
    <div class="btns"><button class="btn solid" data-msave>Add</button><span class="sp"></span><button class="btn" data-close>Close</button></div>`;
-  if(!dlg.open)dlg.showModal()}
-function manualSave(){const per=isPerson(st.cat);const name=per?$('#m1').value.trim():'',film=$('#m2').value.trim();if(per?!name:!film){toast('Fill in the name first.');return}
-  const o={};if(per){const id='n-'+slug(name);D.people[id]=D.people[id]||{id,name};o.personId=id}
+  openDlg()}
+function manualSave(){const k=kind(st.cat);const raw=$('#m1')?$('#m1').value:'',film=$('#m2').value.trim();
+  if(k==='act'?!raw.trim():!film){toast(k==='act'?'Fill in the name first.':'Fill in the film first.');return}
+  const o={personIds:[]};for(const nm of raw.split(',').map(s=>s.trim()).filter(Boolean)){const id='n-'+slug(nm);D.people[id]=D.people[id]||{id,name:nm};o.personIds.push(id)}
   if(film){const id='n-'+slug(film);D.films[id]=D.films[id]||{id,title:film};o.filmId=id}addNom(o)}
 
 /* ---------- edit an entry ---------- */
+const nominated=pid=>D.noms.some(x=>x.personIds.includes(pid)&&isNom(x));
 function editDialog(id){
-  const n=D.noms.find(x=>x.id===id);if(!n)return;const per=isPerson(n.cat),[a,b]=lab(n),r=rankOf(n);st={cat:n.cat,editId:id};
+  const n=D.noms.find(x=>x.id===id);if(!n)return;const k=kind(n.cat),[a,b]=lab(n),r=rankOf(n);st={cat:n.cat,editId:id};
+  const label=n.cat==='picture'?'Producers':n.cat==='director'?'Directors':'Writers';
   dlg.innerHTML=`<div class="caps">${n.year} · ${esc(catOf(n.cat)[1])} · #${r}</div><h3>${esc(a)}</h3><p class="hint">${esc(b)}</p>
-   <div style="display:flex;gap:12px;margin-top:12px"><div class="ph" style="width:110px;flex:none">${ph(listPic(n),a)}</div></div>
+   <div style="display:flex;gap:12px;margin-top:12px"><div class="ph" style="width:110px;flex:none">${picOf(n,'w342')}</div></div>
    <label for="e-rank">Rank</label><input id="e-rank" class="in" type="number" inputmode="numeric" min="1" value="${r}" style="max-width:120px">
-   ${!per?`<label for="e-credit">Person credited (optional)</label><input id="e-credit" class="in" type="text" value="${esc(n.credit||'')}">`:''}
-   <div class="btns"><button class="btn solid" data-esave>Save</button>${per&&n.personId&&D.noms.some(x=>x.personId===n.personId&&isNom(x))?`<a class="btn" href="#p-${esc(n.personId)}">Profile</a>`:''}<span class="sp"></span><button class="btn del" data-del>Delete</button><button class="btn" data-close>Close</button></div>`;
-  dlg.showModal()}
-async function editSave(btn){const n=D.noms.find(x=>x.id===st.editId);if(!n)return;btn.disabled=true;
-  try{
-    const c=$('#e-credit');if(c)n.credit=c.value.trim();
-    const list=ranked(n.year,n.cat),want=Math.max(1,Math.min(list.length,+$('#e-rank').value||rankOf(n)));
-    if(want!==rankOf(n)){const rest=list.filter(x=>x!==n);rest.splice(want-1,0,n);rest.forEach((x,i)=>x.order=i+1)}
-    save();dlg.close();route();toast('Saved')}catch(e){toast('Couldn’t read that photo.');btn.disabled=false}}
+   ${k==='film'?`<label for="e-credit">Person credited (optional)</label><input id="e-credit" class="in" type="text" value="${esc(n.credit||'')}">`:''}
+   ${k==='crew'?`<label>${label}</label><div class="people-chips">${n.personIds.map(pid=>`<span class="pchip">${nominated(pid)?`<a href="#p-${esc(pid)}">${esc(P(pid).name)}</a>`:esc(P(pid).name)}<button data-rmp="${esc(pid)}" aria-label="Remove ${esc(P(pid).name)}">×</button></span>`).join('')||'<span class="muted">None yet</span>'}</div>
+     <input id="s3" class="in" type="search" placeholder="Add a person" autocomplete="off" style="margin-top:8px"><div class="res" id="res3"></div>
+     ${F(n.filmId).tmdb?`<div class="btns" style="margin-top:8px"><button class="btn" data-recredit>Reset from TMDB</button></div>`:''}`:''}
+   <div class="btns"><button class="btn solid" data-esave>Save</button>${k==='act'&&n.personIds[0]&&nominated(n.personIds[0])?`<a class="btn" href="#p-${esc(n.personIds[0])}">Profile</a>`:''}<span class="sp"></span><button class="btn del" data-del>Delete</button><button class="btn" data-close>Close</button></div>`;
+  openDlg()}
+function editSave(){const n=D.noms.find(x=>x.id===st.editId);if(!n)return;
+  const c=$('#e-credit');if(c)n.credit=c.value.trim();
+  const list=ranked(n.year,n.cat),want=Math.max(1,Math.min(list.length,+$('#e-rank').value||rankOf(n)));
+  if(want!==rankOf(n)){const rest=list.filter(x=>x!==n);rest.splice(want-1,0,n);rest.forEach((x,i)=>x.order=i+1)}
+  save();dlg.close();route();toast('Saved')}
 
-function notesDialog(id){const d=P(id);dlg.innerHTML=`<h3>${esc(d.name)}</h3><label for="nt">My notes</label><textarea id="nt" class="in" rows="6">${esc(d.notes||'')}</textarea><div class="btns"><button class="btn solid" data-nsave="${esc(id)}">Save</button><span class="sp"></span><button class="btn" data-close>Close</button></div>`;dlg.showModal()}
-function yearDialog(){dlg.innerHTML=`<h3>Add a ceremony</h3><label for="yy">Year</label><input id="yy" class="in" type="number" inputmode="numeric" placeholder="2007"><div class="btns"><button class="btn solid" data-ysave>Add</button><span class="sp"></span><button class="btn" data-close>Close</button></div>`;dlg.showModal()}
+function notesDialog(id){const d=P(id);dlg.innerHTML=`<h3>${esc(d.name)}</h3><label for="nt">My notes</label><textarea id="nt" class="in" rows="6">${esc(d.notes||'')}</textarea><div class="btns"><button class="btn solid" data-nsave="${esc(id)}">Save</button><span class="sp"></span><button class="btn" data-close>Close</button></div>`;openDlg()}
+function yearDialog(){dlg.innerHTML=`<h3>Add a ceremony</h3><label for="yy">Year</label><input id="yy" class="in" type="number" inputmode="numeric" placeholder="2007"><div class="btns"><button class="btn solid" data-ysave>Add</button><span class="sp"></span><button class="btn" data-close>Close</button></div>`;openDlg()}
 
 /* ---------- settings actions ---------- */
 async function matchAll(btn){btn.disabled=true;let done=0;
   try{for(const n of D.noms){
-      if(n.personId&&!P(n.personId).tmdb){const name=P(n.personId).name||n.personName;const r=await tmdb('/search/person',{query:name});if(r.results&&r.results[0]){const old=n.personId;const nid=await getPerson(r.results[0].id);for(const m of D.noms)if(m.personId===old)m.personId=nid;if(old!==nid)delete D.people[old];done++}}
+      for(let i=0;i<n.personIds.length;i++){const old=n.personIds[i];if(P(old).tmdb)continue;const r=await tmdb('/search/person',{query:P(old).name||''});const hit=r.results&&r.results[0];if(!hit)continue;const nid=await getPerson(hit.id);for(const m of D.noms)m.personIds=m.personIds.map(x=>x===old?nid:x);if(old!==nid)delete D.people[old];done++}
       if(n.filmId&&!F(n.filmId).tmdb){const t=F(n.filmId).title||n.filmTitle;const r=await tmdb('/search/movie',{query:t,year:String(n.year)});const hit=(r.results&&r.results[0])||((await tmdb('/search/movie',{query:t})).results||[])[0];if(hit){const old=n.filmId;const nid=await getFilm(hit.id);for(const m of D.noms)if(m.filmId===old)m.filmId=nid;if(old!==nid)delete D.films[old];done++}}
       btn.textContent=`Matching… ${done}`}
-    save();route();toast(`Matched ${done}. Check the photos look right.`)}catch(e){save();route();tmdbErr(e)}}
+    save();route();toast(`Matched ${done}. Check the photos look right.`);fillCredits(false)}catch(e){save();route();tmdbErr(e)}}
+let filling=false;
+async function fillCredits(all,btn){if(filling||!getKey())return;filling=true;let done=0;
+  try{for(const n of D.noms){if(!JOBS[n.cat]||!F(n.filmId).tmdb||(n.creditsDone&&!all))continue;
+      const ids=await crewFor(n.cat,F(n.filmId).tmdb);n.personIds=[...new Set([...n.personIds,...ids])];n.creditsDone=true;done++;if(btn)btn.textContent=`Updating… ${done}`}
+    if(done){save();route();toast(`Added credits to ${done} film${done===1?'':'s'}`)}else if(btn){toast('Everything is already up to date.');route()}}
+  catch(e){save();if(btn)tmdbErr(e)}finally{filling=false}}
 const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function exportData(){toast('Preparing backup…');const lineups={};for(const[id,v]of Object.entries(LU))lineups[id]={year:v.year,order:v.order,data:await toData(v.blob)};
-  const blob=new Blob([JSON.stringify({app:'ali-oscars',v:2,data:D,lineups})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ali-oscars-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-async function importData(f){try{const j=JSON.parse(await f.text());if(!j||!j.data||!Array.isArray(j.data.noms))throw 0;D=j.data;D.years=D.years||[2006];D.people=D.people||{};D.films=D.films||{};for(const[k,v]of Object.entries(j.lineups||{}))if(v&&typeof v.data==='string'&&v.data.startsWith('data:image/')&&!LU[k])await storeLineup(k,{year:+v.year,order:+v.order||0,blob:await (await fetch(v.data)).blob()});save();toast('Backup restored');location.hash=''}catch(e){toast('That file isn’t an Ali Oscars backup.')}}
+  const blob=new Blob([JSON.stringify({app:'ali-oscars',v:3,data:D,lineups})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ali-oscars-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function importData(f){try{const j=JSON.parse(await f.text());if(!j||!j.data||!Array.isArray(j.data.noms))throw 0;D=j.data;normalize();for(const[k,v]of Object.entries(j.lineups||{}))if(v&&typeof v.data==='string'&&v.data.startsWith('data:image/')&&!LU[k])await storeLineup(k,{year:+v.year,order:+v.order||0,blob:await (await fetch(v.data)).blob()});save();toast('Backup restored');location.hash=''}catch(e){toast('That file isn’t an Ali Oscars backup.')}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-go]');if(!t)return;const d=t.dataset;
@@ -354,13 +386,16 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   else if('manual'in d)manualDialog(st.cat);
   else if('msave'in d)manualSave();
   else if(d.pick)pick(d.pick);
-  else if(d.film){try{const fid=await getFilm(d.film);addNom({personId:st.personId,filmId:fid})}catch(err){tmdbErr(err)}}
-  else if('esave'in d)editSave(t);
+  else if(d.film){try{const fid=await getFilm(d.film);addNom({personIds:[st.personId],filmId:fid})}catch(err){tmdbErr(err)}}
+  else if(d.rmp){const n=D.noms.find(x=>x.id===st.editId);if(n){n.personIds=n.personIds.filter(x=>x!==d.rmp);n.creditsDone=true;save();editDialog(n.id);route()}}
+  else if(d.addp){const n=D.noms.find(x=>x.id===st.editId);if(n){try{const pid=await getPerson(d.addp);if(!n.personIds.includes(pid))n.personIds.push(pid);n.creditsDone=true;save();editDialog(n.id);route()}catch(err){tmdbErr(err)}}}
+  else if('recredit'in d){const n=D.noms.find(x=>x.id===st.editId);if(n){try{t.textContent='Loading…';n.personIds=await crewFor(n.cat,F(n.filmId).tmdb);n.creditsDone=true;save();editDialog(n.id);route()}catch(err){tmdbErr(err)}}}
+  else if('esave'in d)editSave();
   else if(d.view)openViewer(+d.view);
   else if('vclose'in d)viewer.close();
   else if(d.vstep){const s=$('#strip');s.scrollBy({left:+d.vstep*s.clientWidth,behavior:'smooth'})}
-  else if('vdel'in d){if(!d.sure){d.sure='1';t.textContent='Tap again to delete';return}const k=vIdx(),x=luOf(year)[k];if(x){await tx('readwrite',s=>s.delete(x.id),'lineups').catch(()=>{});URL.revokeObjectURL(x.url);delete LU[x.id]}viewer.close();route();toast('Deleted')}
-  else if('del'in d){if(d.sure){const n=D.noms.find(x=>x.id===st.editId);D.noms=D.noms.filter(x=>x.id!==st.editId);delStill(st.editId);if(n)renumber(n.year,n.cat);save();dlg.close();route();toast('Removed')}else{d.sure='1';t.textContent='Tap again to delete'}}
+  else if('vdel'in d){if(!d.sure){d.sure='1';t.textContent='Tap again to delete';return}const k=vIdx(),x=luOf(year)[k];if(x){await tx('readwrite',s=>s.delete(x.id)).catch(()=>{});URL.revokeObjectURL(x.url);delete LU[x.id]}viewer.close();route();toast('Deleted')}
+  else if('del'in d){if(d.sure){const n=D.noms.find(x=>x.id===st.editId);D.noms=D.noms.filter(x=>x.id!==st.editId);if(n)renumber(n.year,n.cat);save();dlg.close();route();toast('Removed')}else{d.sure='1';t.textContent='Tap again to delete'}}
   else if(d.notes)notesDialog(d.notes);
   else if(d.nsave){D.people[d.nsave].notes=$('#nt').value.trim();save();dlg.close();route()}
   else if(d.refresh){try{await getPerson(P(d.refresh).tmdb);save();route();toast('Updated')}catch(err){tmdbErr(err)}}
@@ -368,12 +403,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   else if('ysave'in d){const y=+$('#yy').value;if(!(y>=1927&&y<=2100)){toast('Enter a year like 2007.');return}if(!D.years.includes(y))D.years.push(y);save();dlg.close();location.hash='y'+y}
   else if('savekey'in d){try{localStorage.setItem(TKEY,$('#key').value.trim())}catch(err){}try{await tmdb('/configuration');toast('Key works');route()}catch(err){tmdbErr(err)}}
   else if('match'in d)matchAll(t);
+  else if('credits'in d){t.disabled=true;fillCredits(true,t)}
   else if('export'in d)exportData();
 });
-document.addEventListener('input',e=>{const id=e.target.id;
-  if(id==='q'){q=e.target.value;$('#plist').innerHTML=peopleGrid()}
-  else if(id==='s'){clearTimeout(sT);const v=e.target.value;sT=setTimeout(()=>runSearch(v),300)}
-  else if(id==='s2'){clearTimeout(sT);const v=e.target.value;sT=setTimeout(()=>runFilmSearch(v),300)}});
+document.addEventListener('input',e=>{const id=e.target.id,v=e.target.value;
+  if(id==='q'){q=v;$('#plist').innerHTML=peopleGrid();return}
+  const map={s:['#res','#s',kind(st.cat)==='act','data-pick'],s2:['#res2','#s2',false,'data-film'],s3:['#res3','#s3',true,'data-addp']}[id];
+  if(map){clearTimeout(sT);sT=setTimeout(()=>runSearch(v,...map),300)}});
 document.addEventListener('change',e=>{if(e.target.id==='imp'&&e.target.files[0])importData(e.target.files[0]);else if(e.target.id==='luup'&&e.target.files.length)addLineups([...e.target.files])});
 document.addEventListener('keydown',e=>{if(!viewer.open)return;const s=$('#strip');if(e.key==='ArrowRight')s.scrollBy({left:s.clientWidth,behavior:'smooth'});else if(e.key==='ArrowLeft')s.scrollBy({left:-s.clientWidth,behavior:'smooth'})});
 
@@ -398,7 +434,8 @@ const endDrag=()=>{if(!drag)return;const d=drag;drag=null;
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 addEventListener('hashchange',()=>{if(dlg.open)dlg.close();if(viewer.open)viewer.close();route();scrollTo(0,0)});
 
-route();loadLineups().then(route);
+save();route();loadLineups().then(route);
+setTimeout(()=>fillCredits(false),1200);
 }
 </script>
 </body></html>
