@@ -129,7 +129,12 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 .sum{padding:8px 0 22px;border-bottom:1px solid #2c2016}
 .sum h2{margin:0;font-size:26px;font-weight:600}
 .sumlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 20px;margin-top:10px}
-.srow{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #221810}
+.srow{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #221810;text-decoration:none}.srow .st{flex:1}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #2c2016;text-decoration:none}
+.frow b{display:block;font-size:18px;line-height:1.25}.frow small{display:block;font-family:Jost,sans-serif;color:var(--mute);font-size:14px}
+.fhead{display:flex;gap:18px;align-items:center;margin-top:8px}.fhead>.ph{width:clamp(110px,22vw,180px);flex:none}
+.tag{flex:none;font-family:Jost,sans-serif;font-size:13px;padding:5px 11px;border-radius:20px;border:1px solid #3a2c1f;color:var(--mute)}
+.tag.won{background:var(--gold);border-color:var(--gold);color:#1a120b;font-weight:500}
 .srow .ph{width:40px;flex:none;padding:2px;border-radius:4px}.srow .ini{inset:2px;font-size:13px}
 .srow b{display:block;font-size:16px;line-height:1.25}.srow small{font-family:Jost,sans-serif;color:var(--mute);font-size:13px}
 .gold{color:var(--gold)}
@@ -218,7 +223,22 @@ function summary(){const m={};
   for(const n of D.noms){if(n.year!==year||!n.filmId||!isNom(n))continue;const f=m[n.filmId]||(m[n.filmId]={id:n.filmId,noms:0,wins:0});f.noms++;if(rankOf(n)===1)f.wins++}
   const list=Object.values(m).sort((a,b)=>b.noms-a.noms||b.wins-a.wins||(F(a.id).title||'').localeCompare(F(b.id).title||''));
   if(!list.length)return '';
-  return `<section class="sum"><h2>Nominations by film</h2><p class="sub">${list.length} film${list.length===1?'':'s'} nominated in ${year}</p><div class="sumlist">${list.map(f=>{const t=F(f.id).title||'';return `<div class="srow"><span class="ph">${ph(IMG(F(f.id).poster,'w92'),t)}</span><span class="st"><b>${esc(t)}</b><small>${f.noms} nomination${f.noms===1?'':'s'} · <span class="${f.wins?'gold':''}">${f.wins} win${f.wins===1?'':'s'}</span></small></span></div>`}).join('')}</div></section>`}
+  return `<section class="sum"><h2>Nominations by film</h2><p class="sub">${list.length} film${list.length===1?'':'s'} nominated in ${year}</p><div class="sumlist">${list.map(f=>{const t=F(f.id).title||'';return `<a class="srow" href="#f-${esc(f.id)}"><span class="ph">${ph(IMG(F(f.id).poster,'w92'),t)}</span><span class="st"><b>${esc(t)}</b><small>${f.noms} nomination${f.noms===1?'':'s'} · <span class="${f.wins?'gold':''}">${f.wins} win${f.wins===1?'':'s'}</span></small></span><span class="ct">›</span></a>`}).join('')}</div></section>`}
+function viewFilm(id){const f=F(id);if(!f.title)return '<p class="empty">Film not found.</p>';
+  const all=D.noms.filter(n=>n.filmId===id&&isNom(n));const yrs=[...new Set(all.map(n=>n.year))].sort();
+  const ci=k=>CATS.findIndex(c=>c[0]===k);
+  const wins=all.filter(n=>rankOf(n)===1).length;
+  const blocks=yrs.map(y=>{const list=all.filter(n=>n.year===y).sort((a,b)=>(rankOf(a)===1?0:1)-(rankOf(b)===1?0:1)||ci(a.cat)-ci(b.cat));
+    return `${yrs.length>1?`<h3 class="sec">${y} Oscars</h3>`:''}${list.map(n=>{const win=rankOf(n)===1,who=kind(n.cat)!=='film'?joinNames(names(n)):(n.credit||'');
+      return `<a class="frow" href="#y${y}-${esc(n.cat)}"><span><b>${esc(catOf(n.cat)[1])}</b>${who?`<small>${esc(who)}</small>`:''}</span><span class="tag${win?' won':''}">${win?'★ Winner':'Nominee'}</span></a>`}).join('')}`}).join('');
+  return `<a class="back" href="#y${yrs[0]||year}">‹ ${yrs[0]||year} Oscars</a>
+  <div class="fhead"><div class="ph">${ph(IMG(f.poster,'w342'),f.title)}</div><div>
+   <div class="caps">${f.year?esc(f.year):''}</div><h1 class="ptitle">${esc(f.title)}</h1>
+   <p class="facts"><b>${all.length}</b> nomination${all.length===1?'':'s'} · <b class="${wins?'gold':''}">${wins}</b> win${wins===1?'':'s'}</p></div></div>
+   <div style="max-width:760px"><h3 class="sec">Categories</h3>${blocks||'<p class="empty">No nominations.</p>'}
+   ${f.overview?`<h3 class="sec">About</h3><p class="bio">${esc(f.overview)}</p>`:''}
+   ${f.tmdb?`<div class="btns"><a class="btn" href="https://www.themoviedb.org/movie/${esc(f.tmdb)}" target="_blank" rel="noopener">TMDB page</a></div>`:''}
+  </div>`}
 function viewYear(){
   const warn=!getKey()?`<p class="note">Add your free TMDB key in <a href="#settings">Settings</a> to search actors and films.</p>`:unmatched()?`<p class="note">Some entries have no TMDB photo yet. <a href="#settings">Match them in Settings</a>.</p>`:'';
   return warn+`<div class="chips">${chips('y')}</div>`+summary()+CATS.map(([k,t])=>{
@@ -294,6 +314,7 @@ function route(){
   const h=decodeURIComponent(location.hash.slice(1));let html,tab='cer',m;
   if(TABS.some(t=>t[2]===h)){ptab=TABS.find(t=>t[2]===h)[0];html=viewPeople();tab='ppl'}
   else if(h.startsWith('p-')){html=viewPerson(h.slice(2));tab='ppl'}
+  else if(h.startsWith('f-')){html=viewFilm(h.slice(2))}
   else if(h==='settings'){html=viewSettings();tab='set'}
   else if(h==='cards'){html=viewLineupYears();tab='crd'}
   else if(m=h.match(/^cards(\d{4})$/)){year=+m[1];html=viewLineupYear();tab='crd'}
