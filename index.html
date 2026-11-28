@@ -126,7 +126,9 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 .pchip{display:inline-flex;align-items:center;gap:2px;background:#2a1e14;border:1px solid #3a2c1f;border-radius:20px;padding:2px 2px 2px 12px;font-family:Jost,sans-serif;font-size:14px}
 .pchip a{color:var(--gold)}
 .pchip button{width:34px;height:34px;border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;border-radius:50%}
-.sum{padding:8px 0 22px;border-bottom:1px solid #2c2016}
+.sum{padding:6px 0 18px;border-bottom:1px solid #2c2016}
+.sum>summary{list-style:none;gap:10px;width:100%;justify-content:space-between;font-size:16px}.sum>summary::-webkit-details-marker{display:none}
+.sum .cnt2{color:var(--mute);margin-left:auto;font-size:14px}.sum .chev{transition:transform .2s}.sum[open] .chev{transform:rotate(180deg)}
 .sum h2{margin:0;font-size:26px;font-weight:600}
 .sumlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 20px;margin-top:10px}
 .srow{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #221810;text-decoration:none}.srow .st{flex:1}
@@ -144,13 +146,13 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 .dec .dn{font-size:clamp(34px,8vw,48px);font-weight:600;line-height:1}.dec .dm{flex:1;font-family:Jost,sans-serif;color:var(--mute);font-size:15px}
 .lrow.winrow .badge{background:#1a120b;color:#f3d27a;border:1.5px solid #f3d27a;line-height:25px}
 .yb{border-radius:12px;padding:14px 16px;margin:10px 0;background:#070504;border:1px solid #2c2016}
-.yb.gold{background:var(--gold);border-color:var(--gold);color:#1a120b}
+.yb.alt{background:#2e2a26;border-color:#3d3833}
 .yh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}.yh b{font-family:Jost,sans-serif;font-size:20px;font-weight:500}.yh i{font-size:20px}
-.yb:not(.gold) .yh b{color:var(--gold)}
+.yb .yh b{color:var(--gold)}
 .yc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(201,162,74,.22);text-decoration:none}
-.yb.gold .yc{border-top-color:rgba(26,18,11,.2)}
+.yb.alt .yc{border-top-color:rgba(255,255,255,.1)}
 .yc small{font-family:Jost,sans-serif;opacity:.75;font-size:13px}
-.yb.gold .tag{border-color:rgba(26,18,11,.35);color:#1a120b}.yb.gold .tag.won{background:#1a120b;color:#f3d27a;border-color:#1a120b}
+.yb.alt .tag{border-color:#4a443e}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#1a120b;padding:10px 16px;border-radius:10px;font-family:Jost,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:20}
 #toast.show{opacity:1}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -238,7 +240,7 @@ function summary(){const m={};
   for(const n of D.noms){if(n.year!==year||!n.filmId||!isNom(n))continue;const f=m[n.filmId]||(m[n.filmId]={id:n.filmId,noms:0,wins:0});f.noms++;if(isWin(n))f.wins++}
   const list=Object.values(m).sort((a,b)=>b.noms-a.noms||b.wins-a.wins||(F(a.id).title||'').localeCompare(F(b.id).title||''));
   if(!list.length)return '';
-  return `<section class="sum"><h2>Nominations by film</h2><p class="sub">${list.length} film${list.length===1?'':'s'} nominated in ${year}</p><div class="sumlist">${list.map(f=>{const t=F(f.id).title||'';return `<a class="srow" href="#f-${esc(f.id)}"><span class="ph">${ph(IMG(F(f.id).poster,'w92'),t)}</span><span class="st"><b>${esc(t)}</b><small>${f.noms} nomination${f.noms===1?'':'s'} · <span class="${f.wins?'gold':''}">${f.wins} win${f.wins===1?'':'s'}</span></small></span><span class="ct">›</span></a>`}).join('')}</div></section>`}
+  return `<details class="sum"><summary class="btn">Nominations by film <span class="cnt2">${list.length} film${list.length===1?'':'s'}</span><span class="chev">▾</span></summary><div class="sumlist">${list.map(f=>{const t=F(f.id).title||'';return `<a class="srow" href="#f-${esc(f.id)}"><span class="ph">${ph(IMG(F(f.id).poster,'w92'),t)}</span><span class="st"><b>${esc(t)}</b><small>${f.noms} nomination${f.noms===1?'':'s'} · <span class="${f.wins?'gold':''}">${f.wins} win${f.wins===1?'':'s'}</span></small></span><span class="ct">›</span></a>`}).join('')}</div></details>`}
 function viewFilm(id){const f=F(id);if(!f.title)return '<p class="empty">Film not found.</p>';
   const all=D.noms.filter(n=>n.filmId===id&&isNom(n));const yrs=[...new Set(all.map(n=>n.year))].sort();
   const ci=k=>CATS.findIndex(c=>c[0]===k);
@@ -318,7 +320,7 @@ function viewPerson(id){
   const noms=(p?p.noms:[]).slice().sort((a,b)=>a.year-b.year||rankOf(a)-rankOf(b)),nn=noms.filter(isNom),w=nn.filter(n=>isWin(n)).length;
   const yrs=[...new Set(nn.map(n=>n.year))];
   const rows=yrs.map((y,i)=>{const list=nn.filter(n=>n.year===y).sort((a,b)=>(isWin(a)?0:1)-(isWin(b)?0:1));const films=[...new Set(list.map(fTitle).filter(Boolean))];
-    return `<div class="yb${i%2?' gold':''}"><div class="yh"><b>${esc(y)}</b><i>${esc(films.join(' · '))}</i></div>${list.map(n=>`<a class="yc" href="#y${esc(n.year)}-${esc(n.cat)}"><span>${esc(catOf(n.cat)[1])}${films.length>1&&fTitle(n)?` <small>(${esc(fTitle(n))})</small>`:''}${ROLE[n.cat]&&n.cat!=='director'?` <small>· ${ROLE[n.cat]}</small>`:''}</span><span class="tag${isWin(n)?' won':''}">${isWin(n)?'★ Winner':'Nominee'}</span></a>`).join('')}</div>`}).join('')||'<p class="empty">No nominations yet.</p>';
+    return `<div class="yb${i%2?' alt':''}"><div class="yh"><b>${esc(y)}</b><i>${esc(films.join(' · '))}</i></div>${list.map(n=>`<a class="yc" href="#y${esc(n.year)}-${esc(n.cat)}"><span>${esc(catOf(n.cat)[1])}${films.length>1&&fTitle(n)?` <small>(${esc(fTitle(n))})</small>`:''}${ROLE[n.cat]&&n.cat!=='director'?` <small>· ${ROLE[n.cat]}</small>`:''}</span><span class="tag${isWin(n)?' won':''}">${isWin(n)?'★ Winner':'Nominee'}</span></a>`).join('')}</div>`}).join('')||'<p class="empty">No nominations yet.</p>';
   const a=age(d.birthday,d.deathday);
   return `<div class="prof"><div><div class="ph">${ph(IMG(d.profile,'h632'),d.name)}</div></div><div>
    <div class="caps">${w?`${w}× winner`:nn.length?'Nominee':'Contender'}</div><h1 class="ptitle">${esc(d.name||p.name)}</h1>
