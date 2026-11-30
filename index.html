@@ -184,14 +184,25 @@ let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show
 
 /* ---------- storage ---------- */
 const SEED={"data": {"years": [2006], "people": {"n-judi-dench": {"id": "n-judi-dench", "name": "Judi Dench"}, "n-meryl-streep": {"id": "n-meryl-streep", "name": "Meryl Streep"}, "n-kate-winslet": {"id": "n-kate-winslet", "name": "Kate Winslet"}, "n-penelope-cruz": {"id": "n-penelope-cruz", "name": "Penélope Cruz"}, "n-helen-mirren": {"id": "n-helen-mirren", "name": "Helen Mirren"}, "n-laura-dern": {"id": "n-laura-dern", "name": "Laura Dern"}, "n-kirsten-dunst": {"id": "n-kirsten-dunst", "name": "Kirsten Dunst"}}, "films": {"n-notes-on-a-scandal": {"id": "n-notes-on-a-scandal", "title": "Notes on a Scandal"}, "n-the-devil-wears-prada": {"id": "n-the-devil-wears-prada", "title": "The Devil Wears Prada"}, "n-little-children": {"id": "n-little-children", "title": "Little Children"}, "n-volver": {"id": "n-volver", "title": "Volver"}, "n-the-queen": {"id": "n-the-queen", "title": "The Queen"}, "n-inland-empire": {"id": "n-inland-empire", "title": "Inland Empire"}, "n-marie-antoinette": {"id": "n-marie-antoinette", "title": "Marie Antoinette"}, "n-little-miss-sunshine": {"id": "n-little-miss-sunshine", "title": "Little Miss Sunshine"}, "n-the-departed": {"id": "n-the-departed", "title": "The Departed"}, "n-the-prestige": {"id": "n-the-prestige", "title": "The Prestige"}, "n-children-of-men": {"id": "n-children-of-men", "title": "Children of Men"}, "n-pan-s-labyrinth": {"id": "n-pan-s-labyrinth", "title": "Pan's Labyrinth"}, "n-babel": {"id": "n-babel", "title": "Babel"}, "n-casino-royale": {"id": "n-casino-royale", "title": "Casino Royale"}}, "noms": [{"id": "a1", "year": 2006, "cat": "actress", "order": 1, "personIds": ["n-judi-dench"], "filmId": "n-notes-on-a-scandal"}, {"id": "a2", "year": 2006, "cat": "actress", "order": 2, "personIds": ["n-meryl-streep"], "filmId": "n-the-devil-wears-prada"}, {"id": "a3", "year": 2006, "cat": "actress", "order": 3, "personIds": ["n-kate-winslet"], "filmId": "n-little-children"}, {"id": "a4", "year": 2006, "cat": "actress", "order": 4, "personIds": ["n-penelope-cruz"], "filmId": "n-volver"}, {"id": "a5", "year": 2006, "cat": "actress", "order": 5, "personIds": ["n-helen-mirren"], "filmId": "n-the-queen"}, {"id": "a6", "year": 2006, "cat": "actress", "order": 6, "personIds": ["n-laura-dern"], "filmId": "n-inland-empire"}, {"id": "a7", "year": 2006, "cat": "actress", "order": 7, "personIds": ["n-kirsten-dunst"], "filmId": "n-marie-antoinette"}, {"id": "p1", "year": 2006, "cat": "picture", "order": 1, "filmId": "n-little-miss-sunshine", "personIds": []}, {"id": "p2", "year": 2006, "cat": "picture", "order": 2, "filmId": "n-the-departed", "personIds": []}, {"id": "p3", "year": 2006, "cat": "picture", "order": 3, "filmId": "n-the-prestige", "personIds": []}, {"id": "p4", "year": 2006, "cat": "picture", "order": 4, "filmId": "n-children-of-men", "personIds": []}, {"id": "p5", "year": 2006, "cat": "picture", "order": 5, "filmId": "n-pan-s-labyrinth", "personIds": []}, {"id": "p6", "year": 2006, "cat": "picture", "order": 6, "filmId": "n-notes-on-a-scandal", "personIds": []}, {"id": "p7", "year": 2006, "cat": "picture", "order": 7, "filmId": "n-the-devil-wears-prada", "personIds": []}, {"id": "p8", "year": 2006, "cat": "picture", "order": 8, "filmId": "n-little-children", "personIds": []}, {"id": "p9", "year": 2006, "cat": "picture", "order": 9, "filmId": "n-babel", "personIds": []}, {"id": "p10", "year": 2006, "cat": "picture", "order": 10, "filmId": "n-casino-royale", "personIds": []}]}};
-let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!D||!Array.isArray(D.noms)){D=SEED.data}
+let D=null;const FLAG='ali-oscars-in-idb';
+const fromLS=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.noms))return j}catch(e){}return null};
 function normalize(){D.years=D.years||[2006];D.ties=D.ties||{};D.people=D.people||{};D.films=D.films||{};
   for(const n of D.noms){if(n.personId){n.personIds=n.personIds&&n.personIds.length?n.personIds:[n.personId];delete n.personId}if(!Array.isArray(n.personIds))n.personIds=[]}}
-normalize();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Phone storage is full. Export a backup in Settings.')}};
-const idb=new Promise((res,rej)=>{try{const r=indexedDB.open('ali-oscars',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('stills'))d.createObjectStore('stills');if(!d.objectStoreNames.contains('lineups'))d.createObjectStore('lineups')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+
+const idb=new Promise((res,rej)=>{try{const r=indexedDB.open('ali-oscars',3);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('data'))d.createObjectStore('data');if(!d.objectStoreNames.contains('stills'))d.createObjectStore('stills');if(!d.objectStoreNames.contains('lineups'))d.createObjectStore('lineups')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const tx=(mode,fn,store='lineups')=>idb.then(db=>new Promise((res,rej)=>{const t=db.transaction(store,mode);const out=fn(t.objectStore(store));t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)}));
+/* your rankings live in IndexedDB, which has far more room than the old storage */
+let svT,saveFailed=false,noSave=false;
+async function saveNow(){clearTimeout(svT);if(!D||noSave)return;
+  try{await tx('readwrite',s=>s.put(JSON.parse(JSON.stringify(D)),'main'),'data');saveFailed=false;try{if(localStorage.getItem(FLAG)!=='1'){localStorage.setItem(FLAG,'1')}localStorage.removeItem(KEY)}catch(e){}}
+  catch(e){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e2){if(!saveFailed)toast('Couldn’t save. Export a backup in Settings now.');saveFailed=true}}}
+const save=()=>{clearTimeout(svT);svT=setTimeout(saveNow,200)};
+addEventListener('pagehide',()=>{saveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+async function loadData(){let fromDb=null,dbErr=false;try{fromDb=await tx('readonly',s=>s.get('main'),'data')}catch(e){dbErr=true}
+  const ls=fromLS();let flagged=false;try{flagged=localStorage.getItem(FLAG)==='1'}catch(e){}
+  if(fromDb&&Array.isArray(fromDb.noms))D=fromDb;else if(ls)D=ls;else if(flagged){D={years:[],people:{},films:{},noms:[]};noSave=true;toast('Couldn’t open your saved Oscars. Close Safari fully and open the site again.')}else D=SEED.data
+  normalize();if(!D.years.length)D.years=[new Date().getFullYear()];await saveNow();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
 
 /* ---------- TMDB ---------- */
 const getKey=()=>{try{return (localStorage.getItem(TKEY)||'').trim()}catch(e){return ''}};
@@ -341,6 +352,7 @@ function viewSettings(){const k=getKey(),u=unmatched();
    <div class="btns"><button class="btn" data-export>Export backup</button><label class="btn" style="margin:0">Import backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div></div>`}
 
 function route(){
+  if(!D)return;
   if(drag){pending=true;return}
   const h=decodeURIComponent(location.hash.slice(1));let html,tab='cer',m;
   if(TABS.some(t=>t[2]===h)){ptab=TABS.find(t=>t[2]===h)[0];html=viewPeople();tab='ppl'}
@@ -503,8 +515,8 @@ const endDrag=()=>{if(!drag)return;const d=drag;drag=null;
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 addEventListener('hashchange',()=>{if(dlg.open)dlg.close();if(viewer.open)viewer.close();route();scrollTo(0,0)});
 
-save();route();loadLineups().then(route);
-setTimeout(()=>fillCredits(false),1200);
+$('#main').innerHTML='<p class="empty">Opening your Oscars…</p>';
+loadData().then(()=>{route();loadLineups().then(route);setTimeout(()=>fillCredits(false),1200)});
 }
 </script>
 </body></html>
