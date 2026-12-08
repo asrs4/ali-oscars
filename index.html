@@ -153,6 +153,37 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 .yb.alt .yc{border-top-color:rgba(255,255,255,.1)}
 .yc small{font-family:Jost,sans-serif;opacity:.75;font-size:13px}
 .yb.alt .tag{border-color:#4a443e}
+.stills{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-top:10px}
+.stills a{text-decoration:none;text-align:center}.stills .ph{aspect-ratio:3/4;padding:3px}.stills b{display:block;font-size:14px;margin-top:6px;line-height:1.2}.stills small{font-family:Jost,sans-serif;color:var(--mute);font-size:12px}
+.acwrap{container-type:inline-size;max-width:620px;margin:0 auto}
+.ac{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;background:radial-gradient(120% 90% at 20% 10%,#241911,#130d09 60%,#0f0a07);color:#f1e9da}
+.ac-f1{position:absolute;inset:2.3cqw;border:.13cqw solid #b58f3e}
+.ac-f2{position:absolute;inset:3.2cqw;border:.09cqw solid rgba(181,143,62,.7)}
+.ac-year,.ac-cap,.ac-div{font-family:Jost,sans-serif;font-weight:500;text-transform:uppercase;color:#c9a24a}
+.ac-year{position:absolute;top:6.8cqw;left:0;right:0;text-align:center;font-size:1.65cqw;letter-spacing:.42em;padding-left:.42em}
+.ac-title{position:absolute;top:9.7cqw;left:0;right:0;text-align:center;font:600 5.6cqw/1.1 Lora,Georgia,serif}
+.ac-trule{position:absolute;top:17cqw;left:46.6cqw;width:6.8cqw;border-top:.13cqw solid #c9a24a}
+.ac-ph{background:#0c0805;border:.14cqw solid #c9a24a;padding:.45cqw;position:relative;box-shadow:0 0 2.4cqw rgba(201,162,74,.22)}
+.ac-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.acmiss{position:absolute;inset:.45cqw;display:grid;place-items:center;text-align:center;padding:4px;cursor:pointer;color:#c9a24a;font:500 max(11px,1.7cqw)/1.2 Jost,sans-serif;background:repeating-linear-gradient(45deg,#1c130c 0 1cqw,#241910 1cqw 2cqw);outline:1px dashed #c9a24a;outline-offset:-4px}
+.ac-win{position:absolute;top:20.4cqw;left:5.9cqw;right:6.4cqw;display:grid;grid-template-columns:41.7cqw minmax(0,1fr);gap:3.4cqw}
+.ac-win .ac-ph{height:54.9cqw}
+.ac-wt{padding-top:3.4cqw}
+.ac-cap{font-size:1.9cqw;letter-spacing:.35em}
+.ac-rule{width:6.8cqw;border-top:.13cqw solid #c9a24a;margin:2.4cqw 0 3.8cqw}
+.ac-nm{font:600 7.2cqw/1.02 Lora,Georgia,serif;text-wrap:balance}
+.ac-fm{font:italic 400 4.1cqw/1.15 Lora,Georgia,serif;color:#c9a24a;margin-top:1.5cqw}
+.ac-line{border-top:.09cqw solid rgba(201,162,74,.5);margin-top:3.6cqw}
+.ac-tie{position:absolute;top:20.3cqw;left:0;right:0;text-align:center}
+.ac-trow{display:flex;justify-content:center;gap:4.7cqw;margin-top:2.6cqw}
+.t2 .ac-ti{width:36.9cqw}.t2 .ac-ph{height:40.5cqw}.t2 .ac-nm{font-size:4.2cqw;margin-top:2.6cqw;line-height:1.05}.t2 .ac-fm{font-size:2.9cqw;margin-top:.5cqw}
+.t3 .ac-trow{gap:2.6cqw}.t3 .ac-ti{width:27.5cqw}.t3 .ac-ph{height:33cqw}.t3 .ac-nm{font-size:3.2cqw;margin-top:2cqw;line-height:1.05}.t3 .ac-fm{font-size:2.3cqw;margin-top:.4cqw}
+.ac-noms{position:absolute;top:79.4cqw;left:6cqw;right:6cqw}
+.ac-div{display:flex;align-items:center;gap:2.6cqw;font-size:1.65cqw;letter-spacing:.42em}.ac-div:before,.ac-div:after{content:"";flex:1;border-top:.1cqw solid rgba(201,162,74,.75)}
+.ac-nrow{display:flex;justify-content:center;gap:1.8cqw;margin-top:2.4cqw}
+.ac-ni{width:20.9cqw;text-align:center}.ac-ni .ac-ph{height:26.1cqw;box-shadow:none}
+.ac-nn{font:600 2.55cqw/1.15 Lora,Georgia,serif;margin:1.9cqw -1.2cqw 0;white-space:nowrap}
+.ac-nf{font:italic 400 1.95cqw/1.2 Lora,Georgia,serif;color:#c9a24a;margin-top:.3cqw}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#1a120b;padding:10px 16px;border-radius:10px;font-family:Jost,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:20}
 #toast.show{opacity:1}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -230,7 +261,13 @@ const fTitle=n=>F(n.filmId).title||n.filmTitle||'';
 const lab=n=>{const k=kind(n.cat);if(k==='act')return[names(n)[0]||'',fTitle(n)];if(n.cat==='director')return[joinNames(names(n)),fTitle(n)];if(k==='crew')return[fTitle(n),joinNames(names(n))];return[fTitle(n),n.credit||'']};
 const ini=n=>esc(String(n||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase());
 const ph=(url,label)=>url?`<img src="${esc(url)}" alt="${esc(label)}" loading="lazy">`:`<span class="ini">${ini(label)}</span>`;
+const STILL={};
+async function loadStills(){try{const db=await idb;await new Promise(res=>{const c=db.transaction('stills').objectStore('stills').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){const v=cur.value;if(v instanceof Blob)STILL[cur.key]=URL.createObjectURL(v);else if(typeof v==='string'&&v.startsWith('data:image/'))STILL[cur.key]=v;cur.continue()}else res()};c.onerror=res})}catch(e){}}
+async function putStillBlob(id,blob){await tx('readwrite',s=>s.put(blob,id),'stills');if(STILL[id]&&STILL[id].startsWith('blob:'))URL.revokeObjectURL(STILL[id]);STILL[id]=URL.createObjectURL(blob)}
+async function putStill(id,file){await putStillBlob(id,await toBlob(file,1400))}
+async function rmStill(id){await tx('readwrite',s=>s.delete(id),'stills').catch(()=>{});if(STILL[id]&&STILL[id].startsWith('blob:'))URL.revokeObjectURL(STILL[id]);delete STILL[id]}
 function picOf(n,size='w185'){const label=lab(n)[0];
+  if(kind(n.cat)==='act'&&STILL[n.id])return ph(STILL[n.id],label);
   if(nameFirst(n.cat)){const pics=n.personIds.map(id=>IMG(P(id).profile,size)).filter(Boolean);
     if(pics.length>1)return `<span class="duo">${pics.slice(0,2).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</span>`;
     return ph(pics[0],label)}
@@ -293,7 +330,16 @@ function viewCat(k){
    <p class="hint">Top ${cut} above the gold line are your nominees; ${tie>1?`the top ${tie} share the win (a tie)`:'#1 is your winner'}. Drag ≡ to rearrange.</p>
    <div class="chips" style="margin-top:12px;flex-wrap:wrap"><span class="sub" style="align-self:center;margin-right:4px">Winner:</span>${[[1,'Single'],[2,'Tie (2)'],[3,'Tie (3)']].map(([v,l])=>`<button class="chip${tie===v?' on':''}" data-tie="${v}" data-k="${k}">${l}</button>`).join('')}</div>
    ${all.length?`<div class="list" id="list" data-k="${k}" data-cut="${cut}" data-tie="${tie}">${rows}</div>`:'<p class="empty">No one ranked yet.</p>'}
-   <div class="ctr"><button class="add" data-add="${k}">+ Add ${kind(k)==='act'?'person':'film'}</button></div>`}
+   <div class="ctr"><button class="add" data-add="${k}">+ Add ${kind(k)==='act'?'person':'film'}</button></div>${kind(k)==='act'?acCard(k):''}`}
+function acCard(k){const c=catOf(k),top=ranked(year,k).slice(0,c[3]);if(!top.length)return '';
+  const tie=Math.min(tieOf(year,k),top.length),win=top.slice(0,tie),rest=top.slice(tie),missing=top.filter(n=>!STILL[n.id]).length;
+  const pic=n=>STILL[n.id]?`<img src="${esc(STILL[n.id])}" alt="">`:`<label class="acmiss">Upload still<input type="file" accept="image/*" data-stillfor="${esc(n.id)}" hidden></label>`;
+  const nm=n=>esc(lab(n)[0]),fm=n=>esc(lab(n)[1]);
+  const body=tie===1?`<div class="ac-win"><div class="ac-ph">${pic(win[0])}</div><div class="ac-wt"><div class="ac-cap">◆ Winner</div><div class="ac-rule"></div><div class="ac-nm">${nm(win[0])}</div><div class="ac-fm">${fm(win[0])}</div><div class="ac-line"></div></div></div>`
+    :`<div class="ac-tie t${tie}"><div class="ac-cap">◆ Winners · Tie</div><div class="ac-trow">${win.map(w=>`<div class="ac-ti"><div class="ac-ph">${pic(w)}</div><div class="ac-nm">${nm(w)}</div><div class="ac-fm">${fm(w)}</div></div>`).join('')}</div></div>`;
+  const noms=rest.length?`<div class="ac-noms"><div class="ac-div">The nominees</div><div class="ac-nrow">${rest.map(n=>`<div class="ac-ni"><div class="ac-ph">${pic(n)}</div><div class="ac-nn">${nm(n)}</div><div class="ac-nf">${fm(n)}</div></div>`).join('')}</div></div>`:'';
+  return `<h3 class="sec" style="margin-top:34px">Lineup card</h3><p class="hint" style="margin-bottom:12px">Updates as you rearrange, change the winner or the nominees.</p>${missing?`<p class="note">${missing} nominee${missing===1?' needs':'s need'} a film still. Tap “Upload still” on the card or tap the nominee in the list.</p>`:''}
+  <div class="acwrap"><div class="ac"><div class="ac-f1"></div><div class="ac-f2"></div><div class="ac-year">${year} Oscars</div><div class="ac-title">${esc(c[1])}</div><div class="ac-trule"></div>${body}${noms}</div></div>`}
 
 const LU={};
 async function loadLineups(){try{const db=await idb;await new Promise(res=>{const c=db.transaction('lineups').objectStore('lineups').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){const v=cur.value;if(v&&v.blob)LU[cur.key]={year:v.year,order:v.order,blob:v.blob,url:URL.createObjectURL(v.blob)};cur.continue()}else res()};c.onerror=res})}catch(e){}}
@@ -340,6 +386,7 @@ function viewPerson(id){
    ${d.notes?`<h3 class="sec">My notes</h3><p class="bio">${esc(d.notes)}</p>`:''}
    <div class="btns"><button class="btn" data-notes="${esc(id)}">${d.notes?'Edit notes':'Add notes'}</button>${d.tmdb?`<button class="btn" data-refresh="${esc(id)}">Refresh from TMDB</button><a class="btn" href="https://www.themoviedb.org/person/${esc(d.tmdb)}" target="_blank" rel="noopener">TMDB page</a>`:''}</div>
    <h3 class="sec">Nominations</h3>${rows}
+   ${(()=>{const sl=noms.filter(n=>STILL[n.id]&&isNom(n));return sl.length?`<h3 class="sec">Film stills</h3><div class="stills">${sl.map(n=>`<a href="#y${esc(n.year)}-${esc(n.cat)}"><span class="ph"><img src="${esc(STILL[n.id])}" alt="" loading="lazy"></span><b>${esc(fTitle(n))}</b><small>${esc(n.year)} · ${esc(catOf(n.cat)[1].replace('Best ',''))}${isWin(n)?' · ★':''}</small></a>`).join('')}</div>`:''})()}
   </div></div>`}
 function viewSettings(){const k=getKey(),u=unmatched();
   return `<h1 class="ptitle">Settings</h1>
@@ -403,7 +450,12 @@ async function pick(tid){const k=kind(st.cat);
 function addNom(o){const list=ranked(year,st.cat);o.personIds=o.personIds||[];
   const dup=kind(st.cat)==='act'?list.some(n=>n.personIds[0]===o.personIds[0]&&n.filmId===o.filmId):list.some(n=>n.filmId===o.filmId);
   if(dup){toast('Already in this list.');dlg.close();return}
-  D.noms.push({id:uid(),year,cat:st.cat,order:list.length+1,...o});save();dlg.close();route();toast('Added');}
+  const nid=uid();D.noms.push({id:nid,year,cat:st.cat,order:list.length+1,...o});save();route();
+  if(kind(st.cat)==='act'){const n=D.noms.find(x=>x.id===nid);st.newId=nid;
+    dlg.innerHTML=`<div class="caps">${n.year} · ${esc(catOf(n.cat)[1])}</div><h3>${esc(lab(n)[0])}</h3><p class="hint">Add a film still from <i>${esc(lab(n)[1])}</i>. It replaces the headshot in your ceremonies, goes on the lineup card and is saved to ${esc(lab(n)[0])}'s profile.</p>
+     <label class="btn solid" style="margin:16px 0 0">Choose film still<input type="file" accept="image/*" data-stillfor="${esc(nid)}" data-closeafter="1" hidden></label>
+     <div class="btns"><span class="sp"></span><button class="btn" data-close>Later</button></div>`;openDlg()}
+  else{dlg.close();toast('Added')}}
 function manualDialog(cat){st={cat};const k=kind(cat);
   dlg.innerHTML=`<div class="caps">${year} · ${esc(catOf(cat)[1])}</div><h3>Add by hand</h3>${getKey()?'':'<p class="hint">Add a TMDB key in Settings to search with photos.</p>'}
    ${k==='act'?`<label for="m1">Name</label><input id="m1" class="in" type="text">`:''}<label for="m2">Film</label><input id="m2" class="in" type="text">
@@ -423,6 +475,7 @@ function editDialog(id){
   dlg.innerHTML=`<div class="caps">${n.year} · ${esc(catOf(n.cat)[1])} · #${r}</div><h3>${esc(a)}</h3><p class="hint">${esc(b)}</p>
    <div style="display:flex;gap:12px;margin-top:12px"><div class="ph" style="width:110px;flex:none">${picOf(n,'w342')}</div></div>
    <label for="e-rank">Rank</label><input id="e-rank" class="in" type="number" inputmode="numeric" min="1" value="${r}" style="max-width:120px">
+   ${k==='act'?`<label>Film still</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${STILL[n.id]?`<div class="ph" style="width:90px;aspect-ratio:3/4;flex:none"><img src="${esc(STILL[n.id])}" alt=""></div>`:'<span class="muted" style="font-family:Jost,sans-serif;font-size:14px">No still yet: the lineup card needs one.</span>'}<label class="btn" style="margin:0">${STILL[n.id]?'Replace still':'Upload still'}<input type="file" accept="image/*" data-stillfor="${esc(n.id)}" hidden></label>${STILL[n.id]?`<button class="btn del" data-rmstill="${esc(n.id)}">Remove</button>`:''}</div>`:''}
    ${k==='film'?`<label for="e-credit">Person credited (optional)</label><input id="e-credit" class="in" type="text" value="${esc(n.credit||'')}">`:''}
    ${k==='crew'?`<label>${label}</label><div class="people-chips">${n.personIds.map(pid=>`<span class="pchip">${nominated(pid)?`<a href="#p-${esc(pid)}">${esc(P(pid).name)}</a>`:esc(P(pid).name)}<button data-rmp="${esc(pid)}" aria-label="Remove ${esc(P(pid).name)}">×</button></span>`).join('')||'<span class="muted">None yet</span>'}</div>
      <input id="s3" class="in" type="search" placeholder="Add a person" autocomplete="off" style="margin-top:8px"><div class="res" id="res3"></div>
@@ -453,8 +506,9 @@ async function fillCredits(all,btn){if(filling||!getKey())return;filling=true;le
   catch(e){save();if(btn)tmdbErr(e)}finally{filling=false}}
 const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function exportData(){toast('Preparing backup…');const lineups={};for(const[id,v]of Object.entries(LU))lineups[id]={year:v.year,order:v.order,data:await toData(v.blob)};
-  const blob=new Blob([JSON.stringify({app:'ali-oscars',v:3,data:D,lineups})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ali-oscars-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-async function importData(f){try{const j=JSON.parse(await f.text());if(!j||!j.data||!Array.isArray(j.data.noms))throw 0;D=j.data;normalize();for(const[k,v]of Object.entries(j.lineups||{}))if(v&&typeof v.data==='string'&&v.data.startsWith('data:image/')&&!LU[k])await storeLineup(k,{year:+v.year,order:+v.order||0,blob:await (await fetch(v.data)).blob()});save();toast('Backup restored');location.hash=''}catch(e){toast('That file isn’t an Ali Oscars backup.')}}
+  const stills={};for(const[id,u]of Object.entries(STILL)){try{stills[id]=u.startsWith('data:')?u:await toData(await (await fetch(u)).blob())}catch(e){}}
+  const blob=new Blob([JSON.stringify({app:'ali-oscars',v:4,data:D,lineups,stills})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ali-oscars-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function importData(f){try{const j=JSON.parse(await f.text());if(!j||!j.data||!Array.isArray(j.data.noms))throw 0;D=j.data;normalize();for(const[k,v]of Object.entries(j.lineups||{}))if(v&&typeof v.data==='string'&&v.data.startsWith('data:image/')&&!LU[k])await storeLineup(k,{year:+v.year,order:+v.order||0,blob:await (await fetch(v.data)).blob()});for(const[k,v]of Object.entries(j.stills||{}))if(typeof v==='string'&&v.startsWith('data:image/'))await putStillBlob(k,await (await fetch(v)).blob());save();toast('Backup restored');location.hash=''}catch(e){toast('That file isn’t an Ali Oscars backup.')}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-go]');if(!t)return;const d=t.dataset;
@@ -470,12 +524,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   else if(d.rmp){const n=D.noms.find(x=>x.id===st.editId);if(n){n.personIds=n.personIds.filter(x=>x!==d.rmp);n.creditsDone=true;save();editDialog(n.id);route()}}
   else if(d.addp){const n=D.noms.find(x=>x.id===st.editId);if(n){try{const pid=await getPerson(d.addp);if(!n.personIds.includes(pid))n.personIds.push(pid);n.creditsDone=true;save();editDialog(n.id);route()}catch(err){tmdbErr(err)}}}
   else if('recredit'in d){const n=D.noms.find(x=>x.id===st.editId);if(n){try{t.textContent='Loading…';n.personIds=await crewFor(n.cat,F(n.filmId).tmdb);n.creditsDone=true;save();editDialog(n.id);route()}catch(err){tmdbErr(err)}}}
+  else if(d.rmstill){await rmStill(d.rmstill);editDialog(d.rmstill);route()}
   else if('esave'in d)editSave();
   else if(d.view)openViewer(+d.view);
   else if('vclose'in d)viewer.close();
   else if(d.vstep){const s=$('#strip');s.scrollBy({left:+d.vstep*s.clientWidth,behavior:'smooth'})}
   else if('vdel'in d){if(!d.sure){d.sure='1';t.textContent='Tap again to delete';return}const k=vIdx(),x=luOf(year)[k];if(x){await tx('readwrite',s=>s.delete(x.id)).catch(()=>{});URL.revokeObjectURL(x.url);delete LU[x.id]}viewer.close();route();toast('Deleted')}
-  else if('del'in d){if(d.sure){const n=D.noms.find(x=>x.id===st.editId);D.noms=D.noms.filter(x=>x.id!==st.editId);if(n)renumber(n.year,n.cat);save();dlg.close();route();toast('Removed')}else{d.sure='1';t.textContent='Tap again to delete'}}
+  else if('del'in d){if(d.sure){const n=D.noms.find(x=>x.id===st.editId);D.noms=D.noms.filter(x=>x.id!==st.editId);rmStill(st.editId);if(n)renumber(n.year,n.cat);save();dlg.close();route();toast('Removed')}else{d.sure='1';t.textContent='Tap again to delete'}}
   else if(d.notes)notesDialog(d.notes);
   else if(d.nsave){D.people[d.nsave].notes=$('#nt').value.trim();save();dlg.close();route()}
   else if(d.refresh){try{await getPerson(P(d.refresh).tmdb);save();route();toast('Updated')}catch(err){tmdbErr(err)}}
@@ -491,7 +546,8 @@ document.addEventListener('input',e=>{const id=e.target.id,v=e.target.value;
   if(id==='q'){q=v;$('#plist').innerHTML=peopleGrid();return}
   const map={s:['#res','#s',kind(st.cat)==='act','data-pick'],s2:['#res2','#s2',false,'data-film'],s3:['#res3','#s3',true,'data-addp']}[id];
   if(map){clearTimeout(sT);sT=setTimeout(()=>runSearch(v,...map),300)}});
-document.addEventListener('change',e=>{if(e.target.id==='imp'&&e.target.files[0])importData(e.target.files[0]);else if(e.target.id==='luup'&&e.target.files.length)addLineups([...e.target.files])});
+document.addEventListener('change',async e=>{const sf=e.target.dataset&&e.target.dataset.stillfor;if(sf&&e.target.files[0]){toast('Saving still…');try{await putStill(sf,e.target.files[0]);toast('Still saved');if(e.target.dataset.closeafter)dlg.close();else if(dlg.open&&st.editId===sf)editDialog(sf);route()}catch(err){toast('Couldn’t read that photo.')}return}
+  if(e.target.id==='imp'&&e.target.files[0])importData(e.target.files[0]);else if(e.target.id==='luup'&&e.target.files.length)addLineups([...e.target.files])});
 document.addEventListener('keydown',e=>{if(!viewer.open)return;const s=$('#strip');if(e.key==='ArrowRight')s.scrollBy({left:s.clientWidth,behavior:'smooth'});else if(e.key==='ArrowLeft')s.scrollBy({left:-s.clientWidth,behavior:'smooth'})});
 
 /* drag to reorder: the row follows your finger, the others slide out of the way */
@@ -516,7 +572,7 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 addEventListener('hashchange',()=>{if(dlg.open)dlg.close();if(viewer.open)viewer.close();route();scrollTo(0,0)});
 
 $('#main').innerHTML='<p class="empty">Opening your Oscars…</p>';
-loadData().then(()=>{route();loadLineups().then(route);setTimeout(()=>fillCredits(false),1200)});
+loadData().then(()=>{route();Promise.all([loadLineups(),loadStills()]).then(route);setTimeout(()=>fillCredits(false),1200)});
 }
 </script>
 </body></html>
