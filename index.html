@@ -448,7 +448,7 @@ function viewPerson(id){
    <div class="btns"><button class="btn" data-notes="${esc(id)}">${d.notes?'Edit notes':'Add notes'}</button>${d.tmdb?`<button class="btn" data-refresh="${esc(id)}">Refresh from TMDB</button><a class="btn" href="https://www.themoviedb.org/person/${esc(d.tmdb)}" target="_blank" rel="noopener">TMDB page</a>`:''}</div>
    ${(()=>{const G={};for(const n of nn){const g=GROUP_OF(n.cat);(G[g]||(G[g]={n:0,w:0})).n++;if(isWin(n))G[g].w++}const ks=GROUPS.filter(g=>G[g]);return ks.length?`<div class="rsum">${ks.map(g=>`<div><b>${g}</b><span>${G[g].n} nom${G[g].n===1?'':'s'} · <span class="${G[g].w?'gold':''}">${G[g].w} win${G[g].w===1?'':'s'}</span></span></div>`).join('')}</div>`:''})()}
    <h3 class="sec">Nominations</h3>${rows}
-   ${(()=>{const sl=noms.filter(n=>STILL[n.id]&&isNom(n));return sl.length?`<h3 class="sec">Film stills</h3><div class="stills">${sl.map(n=>`<a href="#y${esc(n.year)}-${esc(n.cat)}"><span class="ph r45">${stillImg(n)}</span><b>${esc(fTitle(n))}</b><small>${esc(n.year)} · ${esc(catOf(n.cat)[1].replace('Best ',''))}${isWin(n)?' · ★':''}</small></a>`).join('')}</div>`:''})()}
+   ${(()=>{const sl=noms.filter(n=>STILL[n.id]&&isNom(n));return sl.length?`<h3 class="sec">Film stills</h3><div class="stills">${sl.map(n=>`<a href="#y${esc(n.year)}-${esc(n.cat)}"><span class="ph r45">${stillImg(n)}</span><b>${esc(n.character||fTitle(n))}</b><small>${esc(n.year)} · ${esc(catOf(n.cat)[1].replace('Best ',''))}${isWin(n)?' · ★':''}</small></a>`).join('')}</div>`:''})()}
   </div></div>`}
 function viewSettings(){const k=getKey(),u=unmatched();
   return `<h1 class="ptitle">Settings</h1>
@@ -504,7 +504,7 @@ async function pick(tid){const k=kind(st.cat);
     const cr=await tmdb('/person/'+tid+'/movie_credits');
     const seen=new Set();const films=(cr.cast||[]).filter(f=>{const y=+(f.release_date||'').slice(0,4);if(!y||Math.abs(y-year)>1||seen.has(f.id))return false;seen.add(f.id);return true}).sort((a,b)=>(b.popularity||0)-(a.popularity||0));
     dlg.innerHTML=`<div class="caps">${year} · ${esc(catOf(st.cat)[1])}</div><h3>${esc(P(pid).name)}</h3><p class="hint">Which film?</p>
-     <div class="res">${films.map(f=>`<button class="ri" data-film="${f.id}"><span class="ph">${ph(IMG(f.poster_path,'w92'),f.title)}</span><span><b>${esc(f.title)}</b><small>${esc((f.release_date||'').slice(0,4))}${f.character?' · as '+esc(f.character):''}</small></span></button>`).join('')||'<p class="empty">No films found around '+year+'.</p>'}</div>
+     <div class="res">${films.map(f=>`<button class="ri" data-film="${f.id}" data-char="${esc(f.character||'')}"><span class="ph">${ph(IMG(f.poster_path,'w92'),f.title)}</span><span><b>${esc(f.title)}</b><small>${esc((f.release_date||'').slice(0,4))}${f.character?' · as '+esc(f.character):''}</small></span></button>`).join('')||'<p class="empty">No films found around '+year+'.</p>'}</div>
      <label for="s2">Or search another film</label><input id="s2" class="in" type="search" autocomplete="off"><div class="res" id="res2"></div>
      <div class="btns"><span class="sp"></span><button class="btn" data-close>Close</button></div>`;
   }catch(e){tmdbErr(e);if(dlg.open&&!dlg.querySelector('button'))dlg.close()}}
@@ -536,6 +536,7 @@ function editDialog(id){
   dlg.innerHTML=`<div class="caps">${n.year} · ${esc(catOf(n.cat)[1])} · #${r}</div><h3>${esc(a)}</h3><p class="hint">${esc(b)}</p>
    <div style="display:flex;gap:12px;margin-top:12px"><div class="ph${k==='act'?' r45':''}" style="width:110px;flex:none">${picOf(n,'w342')}</div></div>
    ${k==='act'?`<label>Film still</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${STILL[n.id]?`<div class="ph r45" style="width:90px;flex:none">${stillImg(n)}</div><button class="btn" data-crop="${esc(n.id)}">Adjust framing</button>`:'<span class="muted" style="font-family:Jost,sans-serif;font-size:14px">No still yet: the lineup card needs one.</span>'}<label class="btn" style="margin:0">${STILL[n.id]?'Replace still':'Upload still'}<input type="file" accept="image/*" data-stillfor="${esc(n.id)}" hidden></label>${STILL[n.id]?`<button class="btn del" data-rmstill="${esc(n.id)}">Remove</button>`:''}</div>`:''}
+   ${k==='act'?`<label for="e-char">Character</label><input id="e-char" class="in" type="text" value="${esc(n.character||'')}" placeholder="Character name">`:''}
    ${k==='film'?`<label for="e-credit">Person credited (optional)</label><input id="e-credit" class="in" type="text" value="${esc(n.credit||'')}">`:''}
    ${k==='crew'?`<label>${label}</label><div class="people-chips">${n.personIds.map(pid=>`<span class="pchip">${nominated(pid)?`<a href="#p-${esc(pid)}">${esc(P(pid).name)}</a>`:esc(P(pid).name)}<button data-rmp="${esc(pid)}" aria-label="Remove ${esc(P(pid).name)}">×</button></span>`).join('')||'<span class="muted">None yet</span>'}</div>
      <input id="s3" class="in" type="search" placeholder="Add a person" autocomplete="off" style="margin-top:8px"><div class="res" id="res3"></div>
@@ -543,7 +544,7 @@ function editDialog(id){
    <div class="btns"><button class="btn solid" data-esave>Save</button><span class="sp"></span><button class="btn del" data-del>Delete</button><button class="btn" data-close>Close</button></div>`;
   openDlg()}
 function editSave(){const n=D.noms.find(x=>x.id===st.editId);if(!n)return;
-  const c=$('#e-credit');if(c)n.credit=c.value.trim();
+  const c=$('#e-credit');if(c)n.credit=c.value.trim();const ch=$('#e-char');if(ch)n.character=ch.value.trim();
   save();dlg.close();route();toast('Saved')}
 
 function notesDialog(id){const d=P(id);dlg.innerHTML=`<h3>${esc(d.name)}</h3><label for="nt">My notes</label><textarea id="nt" class="in" rows="6">${esc(d.notes||'')}</textarea><div class="btns"><button class="btn solid" data-nsave="${esc(id)}">Save</button><span class="sp"></span><button class="btn" data-close>Close</button></div>`;openDlg()}
@@ -611,7 +612,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('label'))return;
   else if('manual'in d)manualDialog(st.cat);
   else if('msave'in d)manualSave();
   else if(d.pick)pick(d.pick);
-  else if(d.film){try{const fid=await getFilm(d.film);addNom({personIds:[st.personId],filmId:fid})}catch(err){tmdbErr(err)}}
+  else if(d.film){try{const fid=await getFilm(d.film);addNom({personIds:[st.personId],filmId:fid,character:d.char||''})}catch(err){tmdbErr(err)}}
   else if(d.rmp){const n=D.noms.find(x=>x.id===st.editId);if(n){n.personIds=n.personIds.filter(x=>x!==d.rmp);n.creditsDone=true;save();editDialog(n.id);route()}}
   else if(d.addp){const n=D.noms.find(x=>x.id===st.editId);if(n){try{const pid=await getPerson(d.addp);if(!n.personIds.includes(pid))n.personIds.push(pid);n.creditsDone=true;save();editDialog(n.id);route()}catch(err){tmdbErr(err)}}}
   else if('recredit'in d){const n=D.noms.find(x=>x.id===st.editId);if(n){try{t.textContent='Loading…';n.personIds=await crewFor(n.cat,F(n.filmId).tmdb);n.creditsDone=true;save();editDialog(n.id);route()}catch(err){tmdbErr(err)}}}
@@ -668,7 +669,11 @@ addEventListener('hashchange',()=>{if(dlg.open)dlg.close();if(viewer.open)viewer
 
 $('#main').innerHTML='<p class="empty">Opening your Oscars…</p>';
 async function fillGender(){if(!getKey())return;let n=0;for(const p of Object.values(D.people)){if(!p.tmdb||p.gender!==undefined)continue;try{const r=await tmdb('/person/'+p.tmdb);p.gender=r.gender??0;n++;if(n%20===0)save()}catch(e){break}}if(n){save();route()}}
-loadData().then(()=>{route();setTimeout(fillGender,4000);Promise.all([loadLineups(),loadStills()]).then(route);setTimeout(()=>fillCredits(false),1200)});
+async function fillCharacters(){if(!getKey())return;const cache={};let n=0;
+  for(const x of D.noms){if(kind(x.cat)!=='act'||x.character!==undefined)continue;const f=F(x.filmId),p=P(x.personIds[0]);if(!f.tmdb||!p.tmdb)continue;
+    try{const cr=cache[f.tmdb]||(cache[f.tmdb]=await tmdb('/movie/'+f.tmdb+'/credits'));const m=(cr.cast||[]).find(c=>c.id===p.tmdb);x.character=m&&m.character?m.character:'';n++}catch(e){break}}
+  if(n){save();route()}}
+loadData().then(()=>{route();setTimeout(fillGender,4000);setTimeout(fillCharacters,2500);Promise.all([loadLineups(),loadStills()]).then(route);setTimeout(()=>fillCredits(false),1200)});
 }
 </script>
 </body></html>
