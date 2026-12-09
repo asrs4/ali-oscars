@@ -175,9 +175,11 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 .ac-fm{font:italic 400 4.1cqw/1.15 Lora,Georgia,serif;color:#c9a24a;margin-top:1.5cqw}
 .ac-line{border-top:.09cqw solid rgba(201,162,74,.5);margin-top:3.6cqw}
 .ac-tie{position:absolute;top:20.3cqw;left:0;right:0;text-align:center}
+.ac-col{position:absolute;top:20.3cqw;bottom:4.6cqw;left:6cqw;right:6cqw;display:flex;flex-direction:column;justify-content:space-between}
+.ac-col .ac-tie,.ac-col .ac-noms{position:static}
 .ac-trow{display:flex;justify-content:center;gap:4.7cqw;margin-top:2.6cqw}
-.t2 .ac-ti{width:32cqw}.t2 .ac-nm{font-size:4.2cqw;margin-top:2.6cqw;line-height:1.05}.t2 .ac-fm{font-size:2.9cqw;margin-top:.5cqw}
-.t3 .ac-trow{gap:2.6cqw}.t3 .ac-ti{width:26cqw}.t3 .ac-nm{font-size:3.2cqw;margin-top:2cqw;line-height:1.05}.t3 .ac-fm{font-size:2.3cqw;margin-top:.4cqw}
+.t2 .ac-trow{gap:6cqw}.t2 .ac-ti{width:29cqw}.t2 .ac-nm{font-size:4.2cqw;margin-top:2.6cqw;line-height:1.05}.t2 .ac-fm{font-size:2.9cqw;margin-top:.5cqw}
+.t3 .ac-trow{gap:2.6cqw}.t3 .ac-ti{width:24cqw}.t3 .ac-nm{font-size:3.2cqw;margin-top:2cqw;line-height:1.05}.t3 .ac-fm{font-size:2.3cqw;margin-top:.4cqw}
 .ac-noms{position:absolute;top:79.4cqw;left:6cqw;right:6cqw}
 .ac-div{display:flex;align-items:center;gap:2.6cqw;font-size:1.65cqw;letter-spacing:.42em}.ac-div:before,.ac-div:after{content:"";flex:1;border-top:.1cqw solid rgba(201,162,74,.75)}
 .ac-nrow{display:flex;justify-content:center;gap:1.8cqw;margin-top:2.4cqw}
@@ -211,6 +213,9 @@ label{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--mute)
 .fchip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #3a3530;background:#221e1a;color:#cfc8bf;font:14px Jost,sans-serif;cursor:pointer}
 .fchip.on{background:#e9e3da;border-color:#e9e3da;color:#16120e}
 .sep{width:1px;height:22px;background:#3a3530;margin:0 4px}
+.pbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold)}
+.pbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.lrow{gap:12px}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#1a120b;padding:10px 16px;border-radius:10px;font-family:Jost,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:20}
 #toast.show{opacity:1}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -362,7 +367,7 @@ function viewDecade(d){const ys=D.years.filter(y=>y>=d&&y<d+10).sort((a,b)=>b-a)
 function viewCat(k){
   const c=catOf(k);if(!c)return '<p class="empty">Unknown category.</p>';
   const all=ranked(year,k),cut=c[3],tie=tieOf(year,k);
-  const rows=all.map((n,i)=>{const[a,b]=lab(n);return `<div class="lrow${i===cut-1?' cutline':''}${i<tie?' winrow':''}" data-id="${esc(n.id)}"><button class="pic" data-nom="${esc(n.id)}"><span class="ph${kind(k)==='act'?' r45':''}">${picOf(n)}</span><span class="badge">${i<tie?'★':i+1}</span></button><button class="tx" data-nom="${esc(n.id)}"><b>${esc(a)}</b><i>${esc(b)}</i></button><button class="handle" aria-label="Drag to reorder">≡</button></div>`}).join('');
+  const rows=all.map((n,i)=>{const[a,b]=lab(n);return `<div class="lrow${i===cut-1?' cutline':''}${i<tie?' winrow':''}" data-id="${esc(n.id)}"><button class="pic" data-nom="${esc(n.id)}"><span class="ph${kind(k)==='act'?' r45':''}">${picOf(n)}</span><span class="badge">${i<tie?'★':i+1}</span></button><button class="tx" data-nom="${esc(n.id)}"><b>${esc(a)}</b><i>${esc(b)}</i></button>${(kind(k)==='act'||k==='director')&&n.personIds[0]?`<a class="pbtn" href="#p-${esc(n.personIds[0])}" aria-label="${esc(P(n.personIds[0]).name||'')} profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>`:''}<button class="handle" aria-label="Drag to reorder">≡</button></div>`}).join('');
   const ci=CATS.findIndex(x=>x[0]===k),pv=CATS[ci-1],nx=CATS[ci+1];
   return `<a class="back" href="#y${year}">‹ ${year} Oscars</a><div class="catnav">${pv?`<a class="btn" href="#y${year}-${pv[0]}">‹ ${esc(pv[1].replace('Best ',''))}</a>`:''}${nx?`<a class="btn nx" href="#y${year}-${nx[0]}">${esc(nx[1].replace('Best ',''))} ›</a>`:''}</div><h1 class="ptitle">${esc(c[1].replace('Best ',''))}</h1>
    <p class="hint">Top ${cut} above the gold line are your nominees; ${tie>1?`the top ${tie} share the win (a tie)`:'#1 is your winner'}. Drag ≡ to rearrange.</p>
@@ -377,7 +382,7 @@ function acCard(k){const c=catOf(k),top=ranked(year,k).slice(0,c[3]);if(!top.len
     :`<div class="ac-tie t${tie}"><div class="ac-cap">◆ Winners · Tie</div><div class="ac-trow">${win.map(w=>`<div class="ac-ti"><div class="ac-ph" data-nom="${esc(w.id)}">${pic(w)}</div><div class="ac-nm">${nm(w)}</div><div class="ac-fm">${fm(w)}</div></div>`).join('')}</div></div>`;
   const noms=rest.length?`<div class="ac-noms"><div class="ac-div">The nominees</div><div class="ac-nrow">${rest.map(n=>`<div class="ac-ni"><div class="ac-ph" data-nom="${esc(n.id)}">${pic(n)}</div><div class="ac-nn">${nm(n)}</div><div class="ac-nf">${fm(n)}</div></div>`).join('')}</div></div>`:'';
   return `<h3 class="sec" style="margin-top:34px">Lineup card</h3><p class="hint" style="margin-bottom:12px">Updates as you rearrange, change the winner or the nominees.</p>${missing?`<p class="note">${missing} nominee${missing===1?' needs':'s need'} a film still. Tap “Upload still” on the card or tap the nominee in the list.</p>`:''}
-  <div class="acwrap"><div class="ac"><div class="ac-f1"></div><div class="ac-f2"></div><div class="ac-year">${year} Oscars</div><div class="ac-title">${esc(c[1])}</div><div class="ac-trule"></div>${body}${noms}</div></div>`}
+  <div class="acwrap"><div class="ac"><div class="ac-f1"></div><div class="ac-f2"></div><div class="ac-year">${year} Oscars</div><div class="ac-title">${esc(c[1])}</div><div class="ac-trule"></div>${tie>1?`<div class="ac-col">${body}${noms}</div>`:body+noms}</div></div>`}
 
 const LU={};
 async function loadLineups(){try{const db=await idb;await new Promise(res=>{const c=db.transaction('lineups').objectStore('lineups').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){const v=cur.value;if(v&&v.blob)LU[cur.key]={year:v.year,order:v.order,blob:v.blob,url:URL.createObjectURL(v.blob)};cur.continue()}else res()};c.onerror=res})}catch(e){}}
@@ -530,18 +535,15 @@ function editDialog(id){
   const label=CREW_LABEL[n.cat]||'People';
   dlg.innerHTML=`<div class="caps">${n.year} · ${esc(catOf(n.cat)[1])} · #${r}</div><h3>${esc(a)}</h3><p class="hint">${esc(b)}</p>
    <div style="display:flex;gap:12px;margin-top:12px"><div class="ph${k==='act'?' r45':''}" style="width:110px;flex:none">${picOf(n,'w342')}</div></div>
-   <label for="e-rank">Rank</label><input id="e-rank" class="in" type="number" inputmode="numeric" min="1" value="${r}" style="max-width:120px">
    ${k==='act'?`<label>Film still</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${STILL[n.id]?`<div class="ph r45" style="width:90px;flex:none">${stillImg(n)}</div><button class="btn" data-crop="${esc(n.id)}">Adjust framing</button>`:'<span class="muted" style="font-family:Jost,sans-serif;font-size:14px">No still yet: the lineup card needs one.</span>'}<label class="btn" style="margin:0">${STILL[n.id]?'Replace still':'Upload still'}<input type="file" accept="image/*" data-stillfor="${esc(n.id)}" hidden></label>${STILL[n.id]?`<button class="btn del" data-rmstill="${esc(n.id)}">Remove</button>`:''}</div>`:''}
    ${k==='film'?`<label for="e-credit">Person credited (optional)</label><input id="e-credit" class="in" type="text" value="${esc(n.credit||'')}">`:''}
    ${k==='crew'?`<label>${label}</label><div class="people-chips">${n.personIds.map(pid=>`<span class="pchip">${nominated(pid)?`<a href="#p-${esc(pid)}">${esc(P(pid).name)}</a>`:esc(P(pid).name)}<button data-rmp="${esc(pid)}" aria-label="Remove ${esc(P(pid).name)}">×</button></span>`).join('')||'<span class="muted">None yet</span>'}</div>
      <input id="s3" class="in" type="search" placeholder="Add a person" autocomplete="off" style="margin-top:8px"><div class="res" id="res3"></div>
      ${F(n.filmId).tmdb?`<div class="btns" style="margin-top:8px"><button class="btn" data-recredit>Reset from TMDB</button></div>`:''}`:''}
-   <div class="btns"><button class="btn solid" data-esave>Save</button>${k==='act'&&n.personIds[0]&&nominated(n.personIds[0])?`<a class="btn" href="#p-${esc(n.personIds[0])}">Profile</a>`:''}<span class="sp"></span><button class="btn del" data-del>Delete</button><button class="btn" data-close>Close</button></div>`;
+   <div class="btns"><button class="btn solid" data-esave>Save</button><span class="sp"></span><button class="btn del" data-del>Delete</button><button class="btn" data-close>Close</button></div>`;
   openDlg()}
 function editSave(){const n=D.noms.find(x=>x.id===st.editId);if(!n)return;
   const c=$('#e-credit');if(c)n.credit=c.value.trim();
-  const list=ranked(n.year,n.cat),want=Math.max(1,Math.min(list.length,+$('#e-rank').value||rankOf(n)));
-  if(want!==rankOf(n)){const rest=list.filter(x=>x!==n);rest.splice(want-1,0,n);rest.forEach((x,i)=>x.order=i+1)}
   save();dlg.close();route();toast('Saved')}
 
 function notesDialog(id){const d=P(id);dlg.innerHTML=`<h3>${esc(d.name)}</h3><label for="nt">My notes</label><textarea id="nt" class="in" rows="6">${esc(d.notes||'')}</textarea><div class="btns"><button class="btn solid" data-nsave="${esc(id)}">Save</button><span class="sp"></span><button class="btn" data-close>Close</button></div>`;openDlg()}
